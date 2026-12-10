@@ -7,6 +7,11 @@
 
 Training handout with all diagrams: [guide.html](guide.html).
 
+!!! tip "Read next"
+    **Blog posts from this case:** TODO (add each post as it is published)
+
+    **Runbooks:** TODO · **Labs:** TODO
+
 ---
 
 ## 1. Executive summary

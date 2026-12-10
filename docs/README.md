@@ -18,7 +18,7 @@
 
 | # | Case | Topics |
 |---|---|---|
-| [0001](cases/0001-scale-in-and-cp-only-upgrade/README.md) | Shrinking a production Kubernetes cluster and upgrading it without draining a single remaining node | kubeadm, version skew, Longhorn, Cilium without kube-proxy, change management |
+| [0001](cases/0001-scale-in-and-cp-only-upgrade/README.md) | Shrinking a production Kubernetes cluster and upgrading it without draining a single remaining node | kubeadm, version skew, Longhorn, Cilium without kube-proxy, Velero and backup targets, change management |
 
 ## Also here
 

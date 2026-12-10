@@ -7,6 +7,20 @@
 
 Training handout with all diagrams: [guide.html](guide.html).
 
+!!! tip "Read next"
+    **Blog posts from this case:**
+    [Two drains instead of seventeen](../../blog/posts/0001-two-drains-instead-of-seventeen.md) ·
+    [A backup you have never restored is a hypothesis](../../blog/posts/0002-backups-you-have-restored.md)
+
+    **Runbooks:** [go / no-go](../../runbooks/go-no-go-window.md) ·
+    [scale-in with replicated storage](../../runbooks/k8s-scale-in-replicated-storage.md) ·
+    [control-plane-only upgrade](../../runbooks/k8s-control-plane-only-upgrade.md) ·
+    [Longhorn live upgrade](../../runbooks/longhorn-live-upgrade.md) ·
+    [Velero: coverage, restore test, new object store](../../runbooks/velero-coverage-restore-test-and-move.md)
+
+    **Labs:** [kubeadm control-plane-only upgrade](../../labs/kubeadm-cp-only-upgrade.md) ·
+    [Velero on SeaweedFS, measured restore](../../labs/velero-seaweedfs-restore.md)
+
 ---
 
 ## 1. Executive summary
@@ -17,6 +31,7 @@ A shared, bare-metal Kubernetes cluster had to **give two of its five servers to
 - **The decision:** shrink first, then upgrade **without draining any remaining node**. Storage is upgraded in place, and only the control plane is upgraded. Kubelets stay three versions behind, which is the maximum the Kubernetes version skew policy allows. **2 drains in total**, both on the nodes that leave, with their data evacuated beforehand.
 - **What was validated:** a rehearsal on a disposable cluster that reproduced the production shape. It showed that from 1.32 onwards, `kubeadm upgrade apply` **silently reinstalls kube-proxy** on clusters that replaced it with Cilium. That would have clashed with the CNI in production. The fix is one flag, and it is now mandatory in the runbook.
 - **What the audit corrected:** seven defects in the written plan. Among them, the official storage manifest would have **reset the replica count to three** on every upgrade, and the pre-change backup covered only four of the seven namespaces with data.
+- **Where the backups land:** a single MinIO server in a virtual machine, on software archived in April 2026. The recommended target is dedicated hardware with a maintained S3 (SeaweedFS was rehearsed: a 64 MiB namespace restored in 9 s), plus an off-site copy under object lock that Velero never writes ([appendix B](#appendix-b-where-the-backups-land)).
 - **Residual risk, accepted and written down:** no N-1 capacity after the change (memory at ~89 % before load reduction), a one-week recovery point objective (RPO) for volumes, and a version skew that the next upgrade must pay back by moving kubelets first.
 
 ![The route: five maintenance windows](diagrams/route.svg)

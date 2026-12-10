@@ -45,7 +45,8 @@ description in Spanish (`docs: caso 0002, …`), identity "Mateo Gil" with the G
    constraints → analysis → decision (link the ADR, say what it costs) → validation before
    production → audit findings as **patterns** (table `| # | Pattern | What would have happened |
    Severity | Correction |`) → execution → a method you can reuse (steps + checklist) →
-   appendices → glossary.
+   appendices → glossary. Right after the handout link, a `!!! tip "Read next"` block with the
+   case's posts, runbooks and labs.
 3. Write the ADR: Status, Date, Context, Options, Decision, Consequences.
 4. Diagrams: load the `diagram-design` skill to choose the visual type, then draw each one as a
    `svg(...)` call in `diagrams/_src/build.py` using `skills/casebook-post/scripts/svgkit.py`.
@@ -71,7 +72,11 @@ description in Spanish (`docs: caso 0002, …`), identity "Mateo Gil" with the G
    sentences → `## What to take to your own platform` → last line
    `Full case, written as an audit report: [Case NNNN](../../cases/NNNN-…/README.md).`
    At most 1200 words: detail belongs in the case.
-3. Add the post under the current version in `CHANGELOG.md`.
+3. Make it reachable from its case: add it to the case's `!!! tip "Read next"` block and to the
+   case's row in `docs/cases/README.md` (Blog posts column). If the post added material to the
+   case (an appendix, a runbook, a lab), say so in the case's executive summary and in the
+   "Read next" block too. The checker refuses a post its case does not link.
+4. Add the post under the current version in `CHANGELOG.md`.
 
 ### Voice
 
