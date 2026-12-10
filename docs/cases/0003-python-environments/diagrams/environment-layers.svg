@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 456" role="img" aria-labelledby="environment-layers-title environment-layers-desc">
+<title id="environment-layers-title">Three layers of Python on one data workstation</title>
+<desc id="environment-layers-desc">The system interpreter belongs to the operating system and receives no packages; tools such as JupyterLab and command-line programs are installed once in isolated environments; each data project has its own .venv, which the single Jupyter server uses as a kernel.</desc>
+<style>
+text{font-family:Geist,"Inter","Segoe UI",system-ui,sans-serif;fill:#2d3142}
+.m{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;fill:#5a6580}
+.t{font-size:13px;font-weight:600}.s{font-size:12px;fill:#4f5d75}
+.lbl{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;fill:#4f5d75;letter-spacing:.02em}
+.bg{fill:#f5f5f5}.box{fill:#fff;stroke:#2d3142;stroke-opacity:.55;stroke-width:1.2}
+.box2{fill:#ececec;stroke:rgba(45,49,66,.14)}.fo{fill:rgba(191,69,32,.09);stroke:#bf4520;stroke-width:1.6}
+.ln{stroke:#4f5d75;stroke-width:1.4;fill:none}.la{stroke:#bf4520;stroke-width:2;fill:none}
+.rule{stroke:rgba(45,49,66,.16)}.mask{fill:#fff}.acc{fill:#bf4520}.at{fill:#bf4520}
+.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}
+.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
+@media (prefers-color-scheme: dark){
+text{fill:#f2f2f2}.m{fill:#9aa3b8}.s,.lbl{fill:#bfc0c0}.bg{fill:#23263a}
+.box{fill:#2a2e43;stroke:#f2f2f2;stroke-opacity:.5}.box2{fill:#2f3348;stroke:rgba(245,245,245,.14)}
+.fo{fill:rgba(240,138,89,.12);stroke:#f08a59}.la{stroke:#f08a59}.acc,.at{fill:#f08a59}
+.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}
+.rule{stroke:rgba(245,245,245,.16)}}
+</style>
+<defs><marker id="environment-layers-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mut"/></marker>
+<marker id="environment-layers-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>
+<rect width="1000" height="456" class="bg"/>
+<rect x="20" y="30" width="960" height="96" rx="8" class="box2"/><rect x="32" y="22" width="509" height="16" class="mask"/><text x="38" y="34" class="lbl">1 · SYSTEM PYTHON: OWNED BY THE OPERATING SYSTEM, NEVER INSTALL INTO IT</text><rect x="20" y="156" width="960" height="112" rx="8" class="box2"/><rect x="32" y="148" width="453" height="16" class="mask"/><text x="38" y="160" class="lbl">2 · TOOLS: INSTALLED ONCE, EACH IN ITS OWN ISOLATED ENVIRONMENT</text><rect x="20" y="298" width="960" height="112" rx="8" class="box2"/><rect x="32" y="290" width="187" height="16" class="mask"/><text x="38" y="302" class="lbl">3 · ONE .venv PER PROJECT</text><rect x="330" y="52" width="340" height="58" rx="6" class="box"/><text x="500.0" y="74" text-anchor="middle" class="t">/usr/bin/python3</text><text x="500.0" y="92" text-anchor="middle" class="m">3.12 · externally managed (PEP 668)</text><path d="M150,250 V271 Q150,279 158,279 H362 Q370,279 370,287 V312" class="ln" marker-end="url(#environment-layers-ah)"/><path d="M150,250 V271 Q150,279 158,279 H612 Q620,279 620,287 V312" class="ln" marker-end="url(#environment-layers-aa)"/><path d="M150,250 V271 Q150,279 158,279 H862 Q870,279 870,287 V312" class="ln" marker-end="url(#environment-layers-ah)"/><rect x="182" y="271" width="144" height="18" class="mask"/><text x="186" y="284" class="lbl">KERNELS (ipykernel)</text><rect x="50" y="178" width="200" height="72" rx="6" class="box"/><text x="150.0" y="200" text-anchor="middle" class="t">JupyterLab</text><text x="150.0" y="218" text-anchor="middle" class="m">uv tool install jupyterlab</text><rect x="400" y="178" width="200" height="72" rx="6" class="box"/><text x="500.0" y="200" text-anchor="middle" class="t">Internal CLI</text><text x="500.0" y="218" text-anchor="middle" class="m">uv tool install --editable</text><rect x="750" y="178" width="200" height="72" rx="6" class="box"/><text x="850.0" y="200" text-anchor="middle" class="t">ansible</text><text x="850.0" y="218" text-anchor="middle" class="m">pipx install</text><rect x="270" y="314" width="200" height="72" rx="6" class="box"/><text x="370.0" y="336" text-anchor="middle" class="t">analysis/.venv</text><text x="370.0" y="354" text-anchor="middle" class="m">pandas · ipykernel</text><rect x="520" y="314" width="200" height="72" rx="6" class="fo"/><text x="620.0" y="336" text-anchor="middle" class="t">features/.venv</text><text x="620.0" y="354" text-anchor="middle" class="m">polars · pyspark</text><rect x="770" y="314" width="200" height="72" rx="6" class="box"/><text x="870.0" y="336" text-anchor="middle" class="t">model/.venv</text><text x="870.0" y="354" text-anchor="middle" class="m">scikit-learn · mlflow</text><text x="20" y="440" class="s">Each layer has one owner: the OS updates layer 1, the tool manager layer 2, and each project its own .venv in layer 3.</text>
+</svg>

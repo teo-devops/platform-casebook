@@ -62,6 +62,9 @@ nav:
       - "0002 · Backup target and restore":
           - Report: cases/0002-backup-target-and-restore/README.md
           - "ADR 0001 · Maintained S3, immutable copy": cases/0002-backup-target-and-restore/decisions/0001-maintained-s3-immutable-copy.md
+      - "0003 · Python environments for data work":
+          - Report: cases/0003-python-environments/README.md
+          - "ADR 0001 · One environment per project": cases/0003-python-environments/decisions/0001-one-environment-per-project.md
   - Runbooks:
       - runbooks/README.md
       - Go / no-go for a maintenance window: runbooks/go-no-go-window.md
@@ -69,6 +72,7 @@ nav:
       - Upgrade the control plane only: runbooks/k8s-control-plane-only-upgrade.md
       - Upgrade Longhorn in place: runbooks/longhorn-live-upgrade.md
       - "Velero: coverage, restore test, new object store": runbooks/velero-coverage-restore-test-and-move.md
+      - Python workstation audit and clean-up: runbooks/python-workstation-audit.md
   - Labs:
       - labs/README.md
       - kubeadm control-plane-only upgrade: labs/kubeadm-cp-only-upgrade.md
