@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-10
+
+- Blog: "A backup you have never restored is a hypothesis" (part 2, case 0001).
+- Case 0001: appendix B, where the backups land (dedicated storage, MinIO status and maintained
+  alternatives, immutable second copy), with a new diagram, also in the training handout.
+- Runbook: Velero coverage check, monthly restore test, move to a new object store.
+- Lab: Velero 1.19 on SeaweedFS 4.57 with a measured backup, restore test and restore.
+
 ## 0.2.0 — 2026-12-10
 
 - Skill `casebook-post`: procedure, format spec, scaffolds (`make new-case`, `make new-post`) and

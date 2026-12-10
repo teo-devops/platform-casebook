@@ -1,0 +1,41 @@
+# An application namespace with data on a PersistentVolumeClaim.
+# The app stores 64 MiB of random data and its checksum; check.sh verifies it after a restore.
+apiVersion: v1
+kind: Namespace
+metadata: {name: shop}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  namespace: shop
+  annotations:
+    volumeType: local   # local-path-provisioner: a "local" PV, which fs-backup supports (hostPath is not)
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: app, namespace: shop}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: shop}}
+  template:
+    metadata: {labels: {app: shop}}
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["sh", "-c"]
+          args:
+            - |
+              if [ ! -f /data/orders.bin ]; then
+                head -c 67108864 /dev/urandom > /data/orders.bin
+                sha256sum /data/orders.bin > /data/orders.sha256
+              fi
+              sleep 1000000
+          volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: data}

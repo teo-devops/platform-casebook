@@ -65,9 +65,11 @@ nav:
       - Scale-in a cluster with replicated storage: runbooks/k8s-scale-in-replicated-storage.md
       - Upgrade the control plane only: runbooks/k8s-control-plane-only-upgrade.md
       - Upgrade Longhorn in place: runbooks/longhorn-live-upgrade.md
+      - "Velero: coverage, restore test, new object store": runbooks/velero-coverage-restore-test-and-move.md
   - Labs:
       - labs/README.md
       - kubeadm control-plane-only upgrade: labs/kubeadm-cp-only-upgrade.md
+      - Velero on SeaweedFS, measured restore: labs/velero-seaweedfs-restore.md
   - Blog:
       - blog/index.md
   - Templates:
