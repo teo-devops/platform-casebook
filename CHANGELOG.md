@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — 2026-12-10
+
+- Case 0003: Python environments for data work. A notebook server that would not start traced to
+  the system interpreter; workstation audit with eight findings; one environment per project with
+  uv, tools installed once, one lockfile from notebook to CI, pipelines, training and serving
+  (report, ADR, training handout, four diagrams, ecosystem map, video script in Spanish).
+- Runbook: Python workstation audit and clean-up.
+- Blog: "Your notebook does not start because of the interpreter, not Jupyter" (part 3, case 0003).
+
 ## 0.4.0 — 2026-12-10
 
 - Case 0002: backup target and restore. Three backup stacks scored against eight criteria

@@ -33,6 +33,18 @@ Velero escribía cada semana en un único MinIO dentro de una VM, a partir de un
 Informe completo (en inglés): [docs/cases/0002-backup-target-and-restore/README.md](docs/cases/0002-backup-target-and-restore/README.md).
 Material de formación con diagramas: [guide.html](docs/cases/0002-backup-target-and-restore/guide.html).
 
+## Caso 0003 · Un servidor de notebooks que no arrancaba: el intérprete del sistema y un entorno por proyecto
+
+Un notebook no arrancaba en el IDE: *"System Python packages are read-only"*. Ni el notebook ni Jupyter tenían la culpa: el IDE había abierto una carpeta con 14 proyectos como uno solo, y su intérprete era el Python del sistema operativo, que Ubuntu protege (PEP 668). La auditoría del puesto de trabajo encontró el patrón que hay detrás de casi todos los «en mi portátil funciona» de los equipos de datos.
+
+- **Hallazgos:** ocho. 7 paquetes instalados con `pip --user` en el Python del sistema, una herramienta de uso diario que solo funcionaba gracias a ellos, un entorno compartido sin dueño y 8 referencias a intérpretes que ya no existían.
+- **Decisión:** tres capas con un dueño cada una. El Python del sistema no recibe nada; JupyterLab y las herramientas de línea de comandos se instalan una vez y aisladas (`uv tool`); cada proyecto tiene su `.venv` creado con uv desde `pyproject.toml` y un lockfile en Git, registrado como kernel de Jupyter.
+- **Ensayo:** el IDE arranca el servidor con el `.venv` del proyecto, el notebook se ejecuta entero, 16 de 16 tests pasan y la herramienta movida mantiene su versión (2.9.0).
+- **Para equipos de datos:** el mismo lockfile construye el kernel del notebook, el job de CI y la imagen que ejecutan los pipelines (DataOps), el entrenamiento y el servicio del modelo (MLOps). Incluye un mapa del ecosistema (pandas, Polars, Spark, Airflow, dbt, MLflow, PyTorch, Databricks…) y un guion de vídeo de 5 minutos en español.
+
+Informe completo (en inglés): [docs/cases/0003-python-environments/README.md](docs/cases/0003-python-environments/README.md).
+Material de formación con diagramas: [guide.html](docs/cases/0003-python-environments/guide.html).
+
 ## Cómo usar el repositorio
 
 ```bash
