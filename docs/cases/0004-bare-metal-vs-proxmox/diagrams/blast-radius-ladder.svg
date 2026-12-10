@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 262" role="img" aria-labelledby="blast-radius-ladder-title blast-radius-ladder-desc">
+<title id="blast-radius-ladder-title">Who may change what, ordered by blast radius</title>
+<desc id="blast-radius-ladder-desc">Four levels of change from left to right, each with a larger blast radius: the contents of a namespace, changed by a developer through a merge request and applied by Argo CD; a developer's own VM or k3s cluster, requested by merge request with one reviewer; the scope of the shared cluster, changed only by the platform admin; and the hypervisor and network, changed only by the platform admin with scripts.</desc>
+<style>
+text{font-family:Geist,"Inter","Segoe UI",system-ui,sans-serif;fill:#2d3142}
+.m{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;fill:#5a6580}
+.t{font-size:13px;font-weight:600}.s{font-size:12px;fill:#4f5d75}
+.lbl{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;fill:#4f5d75;letter-spacing:.02em}
+.bg{fill:#f5f5f5}.box{fill:#fff;stroke:#2d3142;stroke-opacity:.55;stroke-width:1.2}
+.box2{fill:#ececec;stroke:rgba(45,49,66,.14)}.fo{fill:rgba(191,69,32,.09);stroke:#bf4520;stroke-width:1.6}
+.ln{stroke:#4f5d75;stroke-width:1.4;fill:none}.la{stroke:#bf4520;stroke-width:2;fill:none}
+.rule{stroke:rgba(45,49,66,.16)}.mask{fill:#fff}.acc{fill:#bf4520}.at{fill:#bf4520}
+.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}
+.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
+@media (prefers-color-scheme: dark){
+text{fill:#f2f2f2}.m{fill:#9aa3b8}.s,.lbl{fill:#bfc0c0}.bg{fill:#23263a}
+.box{fill:#2a2e43;stroke:#f2f2f2;stroke-opacity:.5}.box2{fill:#2f3348;stroke:rgba(245,245,245,.14)}
+.fo{fill:rgba(240,138,89,.12);stroke:#f08a59}.la{stroke:#f08a59}.acc,.at{fill:#f08a59}
+.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}
+.rule{stroke:rgba(245,245,245,.16)}}
+</style>
+<defs><marker id="blast-radius-ladder-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mut"/></marker>
+<marker id="blast-radius-ladder-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>
+<rect width="970" height="262" class="bg"/>
+<line x1="40" y1="44" x2="948" y2="44" class="la" marker-end="url(#blast-radius-ladder-aa)"/><rect x="36" y="17" width="324" height="18" class="mask"/><text x="40" y="30" class="lbl at">BLAST RADIUS OF A MISTAKE GROWS TO THE RIGHT</text><line x1="222" y1="112" x2="238" y2="112" class="ln" marker-end="url(#blast-radius-ladder-ah)"/><line x1="462" y1="112" x2="478" y2="112" class="ln" marker-end="url(#blast-radius-ladder-ah)"/><line x1="702" y1="112" x2="718" y2="112" class="ln" marker-end="url(#blast-radius-ladder-ah)"/><rect x="20" y="70" width="202" height="84" rx="6" class="box"/><text x="121.0" y="92" text-anchor="middle" class="t">Namespace contents</text><text x="121.0" y="110" text-anchor="middle" class="m">MR in the team's repo</text><text x="121.0" y="128" text-anchor="middle" class="m">Argo CD applies it</text><rect x="240" y="70" width="222" height="84" rx="6" class="fo"/><text x="351.0" y="92" text-anchor="middle" class="t">Own VM or k3s cluster</text><text x="351.0" y="110" text-anchor="middle" class="m">MR in the request repo</text><text x="351.0" y="128" text-anchor="middle" class="m">cluster-admin inside it</text><rect x="480" y="70" width="222" height="84" rx="6" class="box"/><text x="591.0" y="92" text-anchor="middle" class="t">Shared cluster scope</text><text x="591.0" y="110" text-anchor="middle" class="m">CRDs · ingress · versions</text><text x="591.0" y="128" text-anchor="middle" class="m">admin only, by hand</text><rect x="720" y="70" width="230" height="84" rx="6" class="box"/><text x="835.0" y="92" text-anchor="middle" class="t">Hypervisor and network</text><text x="835.0" y="110" text-anchor="middle" class="m">RBAC · pools · storage</text><text x="835.0" y="128" text-anchor="middle" class="m">admin only, scripted</text><rect x="20" y="173" width="123" height="18" class="mask"/><text x="24" y="186" class="lbl">DEVELOPER, ALONE</text><rect x="240" y="173" width="180" height="18" class="mask"/><text x="244" y="186" class="lbl at">DEVELOPER + ONE REVIEWER</text><rect x="480" y="173" width="108" height="18" class="mask"/><text x="484" y="186" class="lbl">PLATFORM ADMIN</text><rect x="720" y="173" width="108" height="18" class="mask"/><text x="724" y="186" class="lbl">PLATFORM ADMIN</text><text x="20" y="226" class="s">Autonomy is cheap where a mistake stays inside one team. The second box is what the Proxmox side adds:</text><text x="20" y="246" class="s">a whole cluster a developer can break, with a newer Kubernetes than the shared one, without touching anyone else.</text>
+</svg>

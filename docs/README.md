@@ -21,6 +21,7 @@
 | [0001](cases/0001-scale-in-and-cp-only-upgrade/README.md) | Shrinking a production Kubernetes cluster and upgrading it without draining a single remaining node | kubeadm, version skew, Longhorn, Cilium without kube-proxy, change management |
 | [0002](cases/0002-backup-target-and-restore/README.md) | Making Kubernetes backups restorable: off an unmaintained MinIO and onto their own failure domain | Velero, Kopia, MinIO, SeaweedFS, Proxmox Backup Server, 3-2-1, object lock, restore tests |
 | [0003](cases/0003-python-environments/README.md) | A notebook server that would not start, traced to the system interpreter and fixed with one environment per project | Python, PEP 668, uv, venv, conda, Jupyter kernels, lockfiles, data science, DataOps, MLOps |
+| [0004](cases/0004-bare-metal-vs-proxmox/README.md) | Same eight servers, two control models: reconciled Kubernetes for shared services, self-service VMs for projects | bare metal, Proxmox VE, Argo CD, GitOps, Terraform, Ansible, k3s, multi-tenancy, blast radius |
 
 ## Also here
 

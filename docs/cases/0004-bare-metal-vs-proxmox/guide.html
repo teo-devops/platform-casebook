@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same eight servers, two control models: reconciled Kubernetes for shared services, self-service VMs for projects</title>
+<meta name="description" content="Eight identical servers split between a reconciled bare-metal Kubernetes cluster for shared services and self-service Proxmox VMs for projects: why the split follows blast radius, and nine audit findings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a consulting handout, exact and calm
+   IDEA autonomy goes as far as a mistake stays inside one team
+   PICTURE two control models on the same hardware, the blast-radius ladder, the capacity rebalance
+   COLOUR paper #f5f5f5, ink #2d3142, one terracotta accent for what is critical
+   TYPE Instrument Serif headings, Geist text, Geist Mono for versions and commands
+   LAYOUT finding first, route full width, then text beside its diagram; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#23263a);--bg2:light-dark(#ececec,#2f3348);--card:light-dark(#fff,#2a2e43);--ink:light-dark(#2d3142,#f2f2f2);--muted:light-dark(#4f5d75,#bfc0c0);--rule:light-dark(rgba(45,49,66,.14),rgba(245,245,245,.14));--acc:light-dark(#bf4520,#f08a59);--acct:light-dark(rgba(191,69,32,.09),rgba(240,138,89,.12));--link:light-dark(#2e5aa8,#7fa8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--bg2)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18.5px;max-width:64ch}
+.sub{color:var(--muted)}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 "Geist Mono",monospace}
+a{color:var(--link)}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:14.5px}
+nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
+nav a:hover{color:var(--acc)}
+nav a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+figure{margin:16px 0 8px}
+.dg{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:8px}
+.dg img{display:block;width:100%;height:auto}
+.dg.wide img{min-width:820px}
+.dg.mid img{min-width:480px}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:8px;max-width:75ch}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
+th{text-align:left;font-weight:600;font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid var(--acc);background:var(--acct);padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;max-width:78ch}
+.callout b{color:var(--acc)}
+.bars{display:grid;gap:10px;margin:12px 0}
+.bar{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:14.5px}
+.bar .tr{background:var(--bg2);border-radius:3px;height:22px}
+.alt .bar .tr{background:var(--card)}
+.bar .fl{height:100%;border-radius:3px;background:var(--muted)}
+.bar .fl.a{background:var(--acc)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:15.5px}
+.card p{font-size:15px;margin:0}
+ol.steps{padding-left:1.2em;max-width:78ch}
+ol.steps li{margin-bottom:8px}
+.tag{display:inline-block;font:500 12px "Geist Mono",monospace;border:1px solid var(--acc);color:var(--acc);border-radius:3px;padding:1px 6px;white-space:nowrap}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)": ";color:var(--muted);font-size:13px}.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>Same eight servers, two control models: reconciled Kubernetes for shared services, self-service VMs for projects</h1>
+<p class="lead" style="margin-top:16px"><b>"Bare metal or Proxmox" is the wrong question: ask who needs to change what, and how far a mistake travels.</b> A namespace can be handed to a team because a reconciler keeps it inside its fence. A Kubernetes version or a CRD cannot, so a project that needs one gets its own cluster.</p>
+<p class="sub">Training handout for case 0004 of <a href="https://github.com/teo-devops/platform-casebook">platform-casebook</a>. No prior knowledge of the platform is needed. Full audit report: <a href="./">case 0004</a>.</p>
+<figure>
+<div class="dg wide"><img src="diagrams/two-control-models.svg" alt="Same hardware, two control models: on the left Argo CD reconciles a shared cluster from Git; on the right a reviewed request becomes VMs and k3s clusters through Terraform and Ansible run by CI."></div>
+<figcaption>Look at the arrows: on the left one of them loops back, on the right none does. That loop is the whole difference in how drift is handled.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav aria-label="Sections">
+<a href="#problem">Problem</a><a href="#concepts">Concepts</a><a href="#decision">Decision</a><a href="#rehearsal">Validation</a><a href="#findings">Audit findings</a><a href="#execution">Execution</a><a href="#method">Method</a><a href="#workshop">Workshop</a>
+</nav>
+
+<section class="band" id="problem">
+<div class="wrap">
+<div>
+<h2>The problem: one fleet, two kinds of tenant</h2>
+<p><b>Fixed hardware.</b> Eight identical servers: 32 threads, 62 GiB, one NVMe disk without RAID, one 1 GbE link. No cloud, no managed services, one admin.</p>
+<p><b>Long-lived shared services.</b> Four workloads that must stay up, upgraded rarely, deployed by their own teams.</p>
+<p><b>Short-lived projects.</b> Five teams that each want to try a different version of the same data space stack, sometimes with a newer Kubernetes or their own CRDs.</p>
+<div class="callout"><b>The tension.</b> On one shared cluster, every project waits for the slowest tenant: the cluster stayed on 1.30 while projects needed 1.32 or later. On one VM per project, nobody upgrades anything and nothing corrects drift.</div>
+</div>
+<figure>
+<div class="dg wide"><img src="diagrams/capacity-rebalance.svg" alt="Capacity before and after moving two servers from Kubernetes to Proxmox: 5 and 3 servers today, 3 and 5 planned."></div>
+<figcaption>Memory, not CPU, decides on both sides. The planned move gives Proxmox ~215 GiB assignable instead of ~130.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="concepts">
+<div class="wrap">
+<div>
+<h2>Concepts to master</h2>
+<h3>1. Reconciliation versus push-based apply</h3>
+<p>A reconciler (Argo CD) compares Git with the cluster every few minutes and corrects the difference, forever. A pipeline (Terraform and Ansible in CI) applies a reviewed plan once per merge, then stops looking. Both keep Git as the source of truth; only the first corrects drift. The <a href="https://opengitops.dev/">OpenGitOps principles</a> reserve "GitOps" for the first.</p>
+<h3>2. Deploy-time versus runtime isolation</h3>
+<p>An Argo CD AppProject decides which manifests are accepted for a tenant. It does not limit what the pods do once they run: without NetworkPolicies, every pod reaches every other pod.</p>
+<h3>3. Blast radius</h3>
+<p>How many people one mistake affects. It decides who may make each change alone, with a reviewer, or not at all.</p>
+</div>
+<figure>
+<div class="dg wide"><img src="diagrams/blast-radius-ladder.svg" alt="Four levels of change ordered by blast radius: namespace contents, own VM or k3s cluster, shared cluster scope, hypervisor and network."></div>
+<figcaption>The highlighted rung is what the Proxmox side adds: a whole cluster a developer may break without touching anyone else.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="decision">
+<div class="wrap grid2">
+<div>
+<h2>The decision: split by blast radius</h2>
+<p>A tenant goes to the shared cluster when everything it changes fits inside a namespace. It gets its own VM or k3s cluster when it must change anything at cluster scope. Options compared by what one mistake reaches and how long it stays wrong.</p>
+<div class="callout"><b>What it costs.</b> Two stacks to patch and back up, a control plane's memory per project cluster, no drift correction on the VM side, and capacity that moves only by moving whole servers.</div>
+</div>
+<div>
+<table class="stack">
+<thead><tr><th>Criterion</th><th>Shared Kubernetes</th><th>Proxmox self-service</th></tr></thead>
+<tbody>
+<tr><td>Unit of autonomy</td><td>A namespace</td><td>A VM or a whole cluster</td></tr>
+<tr><td>Versions a project chooses</td><td>Only the cluster's (1.30)</td><td>Any in the catalogue (1.31, 1.33)</td></tr>
+<tr><td>Drift</td><td>Reverted within minutes</td><td>Stays until the next apply</td></tr>
+<tr><td>Isolation</td><td>Deploy time only</td><td>Separate VMs and pools</td></tr>
+<tr><td>Overhead per project</td><td>Near zero</td><td>4–8 GiB per control plane</td></tr>
+<tr><td>Typical failure</td><td>Noisy neighbour</td><td>Over-committed host</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="rehearsal">
+<div class="wrap">
+<h2>Validation before production</h2>
+<table class="stack">
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Does the shared cluster revert a manual change?</td><td>Yes, at the next reconciliation (self-heal).</td></tr>
+<tr><td>Does Argo CD refuse objects outside a tenant's fence?</td><td>Yes: a Namespace, Role or RoleBinding, or a foreign namespace, fails the sync.</td></tr>
+<tr><td>Does that fence hold at runtime?</td><td><span class="tag">no</span> The controller applies as cluster-admin and there are no NetworkPolicies.</td></tr>
+<tr><td>Do project clusters spread across hosts?</td><td>Yes: each node on a different host, each replicated to another one. A host failure was not rehearsed.</td></tr>
+<tr><td>Does deleting a replicated VM leave the target clean?</td><td>Not at first: leftovers caused 4,191 silent replication failures. Fixed in the module.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band" id="findings">
+<div class="wrap">
+<h2>Audit findings, as reusable patterns</h2>
+<table class="stack">
+<thead><tr><th>Pattern</th><th>What would have happened</th><th>Severity</th><th>Correction</th></tr></thead>
+<tbody>
+<tr><td>Deploy-time isolation presented as tenant isolation</td><td>A buggy workload reaches every other one</td><td>High</td><td>Document it; default-deny NetworkPolicies next</td></tr>
+<tr><td>The file name is the resource identity</td><td>A rename destroys a VM and its disk</td><td>High</td><td>Unrequested destroy in the plan blocks the merge</td></tr>
+<tr><td>Shared cluster pinned to the oldest tenant</td><td>Projects wait a quarter or bypass the platform</td><td>High</td><td>Own cluster for cluster-scoped needs</td></tr>
+<tr><td>One shared ingress, path routing</td><td>Two tenants on one path; one wins silently</td><td>Medium</td><td>A path prefix per workload, checked in its gate</td></tr>
+<tr><td>"GitOps" used for a push pipeline</td><td>Drift assumed corrected, stays forever</td><td>Medium</td><td>Name it honestly; schedule the drift job</td></tr>
+<tr><td>Replication cleanup left to the hypervisor</td><td>Silent replication failures for weeks</td><td>Medium</td><td>Destroy cleans the target; create refuses leftovers</td></tr>
+<tr><td>Over-commit on one host</td><td>56 GiB assigned on 62 GiB physical</td><td>Medium</td><td>Closed size catalogue; rebalance</td></tr>
+<tr><td>Standalone VMs without replication</td><td>A host failure loses them</td><td>Low</td><td>Anything that must survive runs in a cluster</td></tr>
+<tr><td>Pods without memory requests</td><td>The scheduler packs a node it thinks is empty</td><td>Low</td><td>Requests and limits required by the gate</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band alt" id="execution">
+<div class="wrap grid2">
+<div>
+<h2>Execution: two ways to get an environment</h2>
+<p><b>Shared service.</b> The team prepares its repo (fixed tags, no cluster-scoped objects, own path prefix, requests and limits). The admin adds one AppProject and one Application by merge request. Argo CD syncs; the team creates its secrets once.</p>
+<p><b>Project environment.</b> The developer writes one request file with the wizard, the merge request shows a read-only plan, another person merges, and CI applies and configures.</p>
+<p><b>Rebalance (planned).</b> Two workers leave Kubernetes (<a href="../0001-scale-in-and-cp-only-upgrade/guide.html">case 0001</a>) and join Proxmox. Abort if the remaining workers pass 85 % memory, a volume is unhealthy at two replicas, or the moved hardware does not match.</p>
+</div>
+<div>
+<pre>make new-cluster        # writes requests/clusters/&lt;name&gt;.yaml
+make check              # no credentials needed, same check as CI
+git switch -c env/&lt;name&gt; &amp;&amp; git add requests/ &amp;&amp; git commit -m "feat: &lt;name&gt;"
+git push -u origin env/&lt;name&gt;   # open the merge request
+# read the plan summary in the MR: 0 to destroy
+# after another person merges: plan, apply, configure
+make kubeconfig</pre>
+</div>
+</div>
+</section>
+
+<section class="band" id="method">
+<div class="wrap grid2">
+<div>
+<h2>A method you can reuse</h2>
+<ol class="steps">
+<li>List the changes your users ask for, not the workloads they run.</li>
+<li>Place each change on the blast-radius ladder.</li>
+<li>Hand out autonomy up to the rung where a mistake stays inside one team.</li>
+<li>When a project needs a higher rung, give it its own cluster instead of more permissions.</li>
+<li>Reconcile objects inside a Kubernetes API; plan, review and apply by CI the ones outside it.</li>
+<li>Name what each loop does not do.</li>
+<li>Make capacity a sum: a closed size catalogue, requests and limits.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:6px">Checklist for your own platform</h3>
+<ol class="steps">
+<li>Every shared tenant has its own namespace, path prefix and memory requests.</li>
+<li>Each isolation boundary is labelled: deploy time, runtime, or both.</li>
+<li>No one applies infrastructure from a laptop.</li>
+<li>Every infrastructure merge request shows a plan and is merged by someone else.</li>
+<li>A rename cannot destroy anything unread.</li>
+<li>A drift check runs on a schedule for everything not reconciled.</li>
+<li>You know what survives a host failure.</li>
+<li>You know every cluster's version and who upgrades it.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="workshop">
+<div class="wrap grid2">
+<div>
+<h2>Running this as a 90-minute workshop</h2>
+<table>
+<thead><tr><th class="n">Min</th><th>Block</th></tr></thead>
+<tbody>
+<tr><td class="n">0–10</td><td>The hero diagram: find the loop, and say what its absence means</td></tr>
+<tr><td class="n">10–30</td><td>The ladder: each participant places five changes from their own platform on it</td></tr>
+<tr><td class="n">30–50</td><td>The comparison table: pick one row where your platform is weakest</td></tr>
+<tr><td class="n">50–70</td><td>Findings F1, F2 and F5: find the same patterns in your own repos</td></tr>
+<tr><td class="n">70–85</td><td>The checklist, run live against one of your clusters</td></tr>
+<tr><td class="n">85–90</td><td>One change each participant will make next week</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h3 style="margin-top:6px">Questions for the room</h3>
+<ol class="steps">
+<li>Which of your isolation boundaries holds only at deploy time?</li>
+<li>What in your platform is called GitOps but is applied once by a pipeline?</li>
+<li>Which tenant decides the Kubernetes version of your shared cluster today?</li>
+<li>Could a developer of yours destroy a disk by renaming a file?</li>
+<li>Would virtual clusters replace your VMs, or only some of them?</li>
+</ol>
+<p class="sub" style="font-size:14px">Figures are from the real platform, anonymised. Names, addresses and organisations are replaced.</p>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">Mateo Gil · <a href="https://github.com/teo-devops/platform-casebook">platform-casebook</a> · text CC BY 4.0, code Apache-2.0.</div>
+</footer>
+</body>
+</html>

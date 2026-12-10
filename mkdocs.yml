@@ -65,6 +65,9 @@ nav:
       - "0003 · Python environments for data work":
           - Report: cases/0003-python-environments/README.md
           - "ADR 0001 · One environment per project": cases/0003-python-environments/decisions/0001-one-environment-per-project.md
+      - "0004 · Bare-metal Kubernetes versus Proxmox":
+          - Report: cases/0004-bare-metal-vs-proxmox/README.md
+          - "ADR 0001 · Split by who changes what": cases/0004-bare-metal-vs-proxmox/decisions/0001-split-by-who-changes-what.md
   - Runbooks:
       - runbooks/README.md
       - Go / no-go for a maintenance window: runbooks/go-no-go-window.md

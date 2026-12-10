@@ -45,6 +45,19 @@ Un notebook no arrancaba en el IDE: *"System Python packages are read-only"*. Ni
 Informe completo (en inglés): [docs/cases/0003-python-environments/README.md](docs/cases/0003-python-environments/README.md).
 Material de formación con diagramas: [guide.html](docs/cases/0003-python-environments/guide.html).
 
+## Caso 0004 · Los mismos ocho servidores, dos modelos de control: Kubernetes reconciliado para servicios compartidos y VMs en autoservicio para proyectos
+
+Ocho servidores idénticos: cinco forman un clúster Kubernetes compartido sobre bare metal, donde Argo CD despliega cada servicio desde su repositorio; tres forman un clúster Proxmox VE, donde cada desarrollador pide VMs y clústeres k3s por merge request y Terraform y Ansible los construyen desde CI. El caso los compara desde la experiencia de administrarlos, con despliegues de *data spaces* como carga principal.
+
+- **Idea central:** «¿bare metal o Proxmox?» es la pregunta equivocada. La útil es quién necesita cambiar qué y hasta dónde llega un error. Un namespace se puede delegar porque un reconciliador lo mantiene dentro de su valla; la versión de Kubernetes, una CRD o el ingress no, porque son de todos.
+- **Decisión:** repartir por radio de impacto. Servicios compartidos y de larga vida, al clúster reconciliado; todo proyecto que necesite cambios a nivel de clúster, a su propia VM o clúster k3s en Proxmox.
+- **Hallazgos:** nueve. Los más graves: el aislamiento del clúster compartido existe solo en tiempo de despliegue (sin NetworkPolicies, el controlador aplica como cluster-admin) y, en el lado Proxmox, renombrar un fichero de petición destruye la VM y su disco.
+- **GitOps frente a IaC por merge request:** los dos lados tienen Git como fuente de verdad, pero solo Argo CD corrige la deriva; Terraform y Ansible aplican una vez por merge. Hay que llamarlo por su nombre y programar el chequeo de deriva.
+- **Plan:** mover dos workers de Kubernetes a Proxmox (5 / 3 → 3 / 5): la memoria asignable a VMs pasa de ~130 a ~215 GiB y el quórum tolera dos caídas.
+
+Informe completo (en inglés): [docs/cases/0004-bare-metal-vs-proxmox/README.md](docs/cases/0004-bare-metal-vs-proxmox/README.md).
+Material de formación con diagramas: [guide.html](docs/cases/0004-bare-metal-vs-proxmox/guide.html).
+
 ## Cómo usar el repositorio
 
 ```bash

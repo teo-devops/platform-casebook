@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 — 2026-12-10
+
+- Case 0004: bare-metal Kubernetes versus Proxmox. Eight identical servers split between a
+  reconciled shared cluster (Argo CD) and self-service VMs and k3s clusters (Terraform, Ansible,
+  GitLab CI), compared by blast radius; nine findings; the 5 / 3 → 3 / 5 rebalance planned
+  (report, ADR, training handout, three diagrams).
+- Blog: "Bare metal or Proxmox is the wrong question" (part 4, case 0004).
+
 ## 0.5.0 — 2026-12-10
 
 - Case 0003: Python environments for data work. A notebook server that would not start traced to
