@@ -11,6 +11,7 @@ Each runbook has the same shape: **Symptom / When to use · Who · Expected resu
 | remove nodes from a cluster whose storage is replicated on its own disks | [Scale-in with replicated storage](k8s-scale-in-replicated-storage.md) |
 | move the API server several minors without draining workers | [Control-plane-only upgrade](k8s-control-plane-only-upgrade.md) |
 | upgrade Longhorn one minor at a time with no downtime | [Longhorn live upgrade](longhorn-live-upgrade.md) |
+| prove backups cover every volume, test a restore, or move Velero to another object store | [Velero: coverage, restore test, new object store](velero-coverage-restore-test-and-move.md) |
 
 Variables used in all of them: `CTX` (kubectl context), `NODE` (node name), `CP` (control-plane node),
 `NS_WITH_DATA` (comma-separated namespaces that own PersistentVolumeClaims), `REPLICAS` (target replica count).

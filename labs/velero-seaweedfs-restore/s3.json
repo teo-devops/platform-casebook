@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "velero",
+      "credentials": [{"accessKey": "velero", "secretKey": "velero-lab-secret"}],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
