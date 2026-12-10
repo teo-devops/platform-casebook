@@ -1,0 +1,4 @@
+site/
+.cache/
+labs/*/work/
+*.log

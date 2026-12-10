@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two drains instead of seventeen</title>
+<meta name="description" content="Training handout: shrinking a bare-metal Kubernetes cluster from five nodes to three and upgrading its control plane three minors without draining any remaining node. Problem, standards, decision, rehearsal, audit findings, runbook and a workshop plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a consulting handout, exact and calm
+   IDEA an operations manual: one route of maintenance windows, gates and rollbacks
+   PICTURE the route of windows, then one diagram per mechanism
+   COLOUR paper #f5f5f5, ink #2d3142, one terracotta accent for what is critical
+   TYPE Instrument Serif headings, Geist text, Geist Mono for versions and commands
+   LAYOUT finding first, route full width, then text beside its diagram; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#23263a);--bg2:light-dark(#ececec,#2f3348);--card:light-dark(#fff,#2a2e43);--ink:light-dark(#2d3142,#f2f2f2);--muted:light-dark(#4f5d75,#bfc0c0);--rule:light-dark(rgba(45,49,66,.14),rgba(245,245,245,.14));--acc:light-dark(#bf4520,#f08a59);--acct:light-dark(rgba(191,69,32,.09),rgba(240,138,89,.12));--link:light-dark(#2e5aa8,#7fa8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--bg2)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18.5px;max-width:64ch}
+.sub{color:var(--muted)}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 "Geist Mono",monospace}
+a{color:var(--link)}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:14.5px}
+nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
+nav a:hover{color:var(--acc)}
+nav a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+figure{margin:16px 0 8px}
+.dg{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:8px}
+.dg img{display:block;width:100%;height:auto}
+.dg.wide img{min-width:820px}
+.dg.mid img{min-width:480px}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:8px;max-width:75ch}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
+th{text-align:left;font-weight:600;font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid var(--acc);background:var(--acct);padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;max-width:78ch}
+.callout b{color:var(--acc)}
+.bars{display:grid;gap:10px;margin:12px 0}
+.bar{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:14.5px}
+.bar .tr{background:var(--bg2);border-radius:3px;height:22px}
+.alt .bar .tr{background:var(--card)}
+.bar .fl{height:100%;border-radius:3px;background:var(--muted)}
+.bar .fl.a{background:var(--acc)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:15.5px}
+.card p{font-size:15px;margin:0}
+ol.steps{padding-left:1.2em;max-width:78ch}
+ol.steps li{margin-bottom:8px}
+.tag{display:inline-block;font:500 12px "Geist Mono",monospace;border:1px solid var(--acc);color:var(--acc);border-radius:3px;padding:1px 6px;white-space:nowrap}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)": ";color:var(--muted);font-size:13px}.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>Two drains instead of seventeen: shrinking and upgrading a production Kubernetes cluster without putting data at risk</h1>
+<p class="lead" style="margin-top:16px"><b>The order of changes is decided by the weakest copy of the data.</b> With two replicas, every node drain leaves each affected volume on one copy. The plan was ordered so the only drains are those of the two nodes that leave. Storage is upgraded in place, and Kubernetes only on the control plane.</p>
+<p class="sub">Training handout for case 0001 of <a href="https://github.com/teo-devops/platform-casebook">platform-casebook</a>. No prior knowledge of the platform is needed. Full audit report: <a href="./">case 0001</a>.</p>
+<figure>
+<div class="dg wide"><img src="diagrams/route.svg" alt="The route: today, scale-in, three storage upgrades, three control-plane upgrades, new data path. Only the scale-in window drains nodes."></div>
+<figcaption>The whole route. Each station is one or more maintenance windows on separate days; only the first drains nodes.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav aria-label="Sections">
+<a href="#problem">Problem</a><a href="#concepts">Concepts</a><a href="#decision">Decision</a><a href="#standards">Standards</a><a href="#architectures">Architectures</a><a href="#strategies">Strategies</a><a href="#rehearsal">Rehearsal</a><a href="#findings">Audit findings</a><a href="#execution">Execution</a><a href="#day2">Day 2</a><a href="#incidents">Incidents</a><a href="#method">Method</a><a href="#workshop">Workshop</a>
+</nav>
+
+<section class="band" id="problem">
+<div class="wrap grid2">
+<div>
+<h2>The problem: three pressures at once</h2>
+<p><b>Capacity.</b> Two of five servers go to the virtualization team. RAM drops from 310 to 186 GiB with ~166 GiB in use, from 54 % to <b>89 %</b>. The cluster loses N-1 tolerance: if a worker fails, its load has nowhere to go.</p>
+<p><b>Data.</b> The storage layer (Longhorn) never places two replicas of a volume on the same node, and the control-plane node holds no data by design. With two data nodes left, the maximum is <b>two replicas</b>.</p>
+<p><b>Versions.</b> A new gateway controller needs Kubernetes ≥1.33; the cluster runs 1.30. Storage must reach 1.8 first, because 1.5 is not tested beyond 1.30.</p>
+<div class="callout"><b>The tension.</b> The textbook upgrade drains every node at every version step. At two replicas, each drain is a moment with a single copy. In the wrong order, the risky moments multiply.</div>
+</div>
+<figure style="margin-top:0">
+<div class="dg mid"><img src="diagrams/topology.svg" alt="Before: five nodes, three replicas. After: three nodes, two of them hold data, two replicas."></div>
+<figcaption>Before and after. The two highlighted nodes are the weak point: any maintenance on one leaves data on a single copy.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="concepts">
+<div class="wrap">
+<h2>Five concepts to master</h2>
+<div class="grid2">
+<div>
+<h3>1. Scale-in: headroom and N-1</h3>
+<p>Horizontal scaling changes the number of nodes, not their size. Removing nodes is harder than adding them: what ran there must fit elsewhere. Two numbers decide it: <b>headroom</b> after the change, and whether everything still fits when one more node fails (<b>N-1</b>).</p>
+<div class="bars" aria-label="Memory in use by node count">
+<div class="bar"><span>5 nodes (today)</span><div class="tr"><div class="fl" style="width:54%"></div></div><span class="v">54 %</span></div>
+<div class="bar"><span>4 nodes (recommended)</span><div class="tr"><div class="fl" style="width:67%"></div></div><span class="v">67 %</span></div>
+<div class="bar"><span>3 nodes (requested)</span><div class="tr"><div class="fl a" style="width:89%"></div></div><span class="v">89 %</span></div>
+<div class="bar"><span>3 nodes after load cuts</span><div class="tr"><div class="fl" style="width:70%"></div></div><span class="v">~70 %</span></div>
+</div>
+<h3>2. Cordon, drain and eviction are three different things</h3>
+<p><span class="mono">cordon</span> stops new pods. <span class="mono">drain</span> evicts pods, honouring PodDisruptionBudgets. Storage <b>replica eviction</b> moves the data. A drain moves pods, not data: drain first, and volumes with a replica there lose a copy until they rebuild.</p>
+</div>
+<figure>
+<div class="dg mid"><img src="diagrams/evict-vs-drain.svg" alt="Drain first leaves a single copy between drain and rebuild; evacuate first keeps two copies throughout."></div>
+<figcaption>Evacuate first, then drain: the new copy exists before the old one goes. This is Longhorn's documented procedure for removing a node.</figcaption>
+</figure>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div>
+<h3>3. Version skew</h3>
+<p>Kubernetes lets the <b>kubelet</b> run up to <b>three minors behind</b> the API server, never ahead. That is what makes the plan possible: the control plane goes 1.30 → 1.33 and the kubelets stay on 1.30, with no drain. The price comes at the next upgrade: before the API server can reach 1.34, kubelets must move, or the skew becomes four.</p>
+<h3>4. A single control plane</h3>
+<p>With one control-plane node, the API does not answer for a few minutes while <span class="mono">kubeadm upgrade apply</span> restarts etcd and the API server. Running pods keep running; nothing is scheduled or reconciled. Hence an etcd snapshot, copied off the node, before every step.</p>
+<h3>5. kube-proxy versus an eBPF CNI</h3>
+<p>kube-proxy programs Services with iptables. Cilium can replace it with eBPF, and this cluster has no kube-proxy. If both are present, both program Services. The rehearsal showed that <b>kubeadm 1.32 reinstalls kube-proxy</b> unless told <span class="mono">--skip-phases=addon/kube-proxy</span>.</p>
+</div>
+<figure>
+<div class="dg mid"><img src="diagrams/version-skew.svg" alt="API server steps from 1.30 to 1.33 while kubelets stay on 1.30; the skew reaches three, the maximum."></div>
+<figcaption>The API server climbs; the kubelets stay put. At 1.33 the skew is three, the maximum allowed.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="band" id="decision">
+<div class="wrap grid2">
+<div>
+<h2>The decision: count exposure, not steps</h2>
+<p><b>Option A, upgrade first and shrink later.</b> Five nodes and three replicas. Each of three version steps drains every node: 15 drains, plus 2 for the shrink.</p>
+<p><b>Option B, shrink first and upgrade without drains (chosen).</b> The only drains are the two leaving nodes, with replicas evacuated beforehand. Storage upgrades live; Kubernetes moves the control plane only, within the allowed skew.</p>
+<div class="callout"><b>What it costs.</b> Kubelets end three minors behind, so the next upgrade starts with the workers. Some components stay unpatched until then. Each item is written down with an owner.</div>
+</div>
+<div>
+<h3 style="margin-top:6px">Node drains along the whole route</h3>
+<div class="bars" aria-label="Drains per option">
+<div class="bar"><span>A · upgrade first</span><div class="tr"><div class="fl" style="width:100%"></div></div><span class="v">17</span></div>
+<div class="bar"><span>B · shrink first</span><div class="tr"><div class="fl a" style="width:11.8%"></div></div><span class="v">2</span></div>
+</div>
+<table class="stack">
+<thead><tr><th>Criterion</th><th>A · upgrade first</th><th>B · shrink first</th></tr></thead>
+<tbody>
+<tr><td>Drains</td><td>15 + 2</td><td>2, data evacuated first</td></tr>
+<tr><td>Replicas during upgrades</td><td>3 on 5 nodes</td><td>2 on 3 nodes</td></tr>
+<tr><td>Kubelets at the end</td><td>1.33</td><td>1.30 (skew 3)</td></tr>
+<tr><td>SSH needed on</td><td>5 nodes</td><td>control plane only</td></tr>
+<tr><td>Next upgrade</td><td>normal order</td><td>workers first</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="standards">
+<div class="wrap grid2">
+<div>
+<h2>The Kubernetes standards behind each call</h2>
+<table class="stack">
+<thead><tr><th>Component</th><th>Allowed relative to the newest API server</th></tr></thead>
+<tbody>
+<tr><td>kube-apiserver (HA)</td><td>±1 between instances</td></tr>
+<tr><td>controller-manager, scheduler</td><td>up to −1, never newer</td></tr>
+<tr><td>kubelet</td><td>up to −3 (since 1.28; −2 before), never newer</td></tr>
+<tr><td>kube-proxy</td><td>up to −3, and ±3 from its kubelet</td></tr>
+<tr><td>kubectl</td><td>±1</td></tr>
+</tbody>
+</table>
+<p><b>Release cadence:</b> about three minors a year, ~14 months of patches each. A cluster that is not upgraded for a year runs unpatched.</p>
+<p><b>API deprecation:</b> deprecated beta APIs live at least 9 months or 3 releases. Check <span class="mono">apiserver_requested_deprecated_apis</span> before every step.</p>
+<p><b>kubeadm:</b> one minor at a time, and it renews control-plane certificates (valid for one year by default) on every upgrade.</p>
+</div>
+<div>
+<h3 style="margin-top:6px">Who gets evicted when memory runs out</h3>
+<figure style="margin-top:6px">
+<div class="dg mid"><img src="diagrams/qos-eviction.svg" alt="BestEffort pods are evicted first, then Burstable above requests, then Guaranteed."></div>
+<figcaption>Hundreds of pods without requests or limits on nodes at 89 % means the platform has no say in what fails first. Requests and limits turn chance into policy.</figcaption>
+</figure>
+<p><b>Disruption budgets</b> only protect against voluntary disruption (drains, upgrades). A PDB with <span class="mono">minAvailable: 1</span> over one replica blocks every drain.</p>
+<p><b>Standard interfaces</b> (CRI, CNI, CSI, Gateway API) are why each component has its own compatibility matrix, and why the case keeps one row per component in a version log.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="architectures">
+<div class="wrap">
+<h2>Reference architectures: where this cluster sits</h2>
+<figure>
+<div class="dg wide"><img src="diagrams/architectures.svg" alt="A: single control plane with storage on workers. B: three control-plane nodes with etcd quorum. C: storage outside the cluster."></div>
+<figcaption>The case lives in A. Long term, B removes the API outage during upgrades (etcd keeps quorum) and C makes drains a compute-only event.</figcaption>
+</figure>
+<div class="grid2">
+<table class="stack">
+<thead><tr><th>Storage model</th><th>For</th><th>Against</th></tr></thead>
+<tbody>
+<tr><td>Hyperconverged (Longhorn, Rook-Ceph)</td><td>No extra hardware, managed as Kubernetes</td><td>Every drain moves data; few nodes means few replicas</td></tr>
+<tr><td>External (Ceph, SAN, NFS)</td><td>Cheap drains, storage on its own cycle</td><td>Another system and network to run</td></tr>
+<tr><td>Local without replication</td><td>Maximum performance</td><td>Data dies with the node unless the application replicates</td></tr>
+</tbody>
+</table>
+<div>
+<h3 style="margin-top:6px">A shared cluster needs tenant guardrails</h3>
+<p>Five teams share the cluster by namespace. The standard tools: <b>ResourceQuota</b> (cap per tenant), <b>LimitRange</b> (default requests and limits), <b>PriorityClass</b> (who is scheduled and evicted first), GitOps <b>projects</b> (what each repo may deploy) and <b>NetworkPolicy</b>. At 89 % memory, quotas are what stop one tenant from eating everyone's headroom.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="strategies">
+<div class="wrap grid2">
+<figure style="margin-top:0">
+<div class="dg mid"><img src="diagrams/strategies.svg" alt="Upgrade strategies placed by spare hardware needed and data exposure."></div>
+<figcaption>Every strategy buys safety with hardware or with time. Without spare hardware, this case pays with version skew.</figcaption>
+</figure>
+<div>
+<h2>Upgrade strategies compared</h2>
+<table class="stack">
+<thead><tr><th>Strategy</th><th>Rollback</th><th>Typical users</th></tr></thead>
+<tbody>
+<tr><td>In-place, node by node</td><td>Slow, node by node</td><td>kubeadm, on-premises</td></tr>
+<tr><td>Control plane only</td><td>kubeadm backups, etcd snapshot</td><td>Temporary bridge (this case)</td></tr>
+<tr><td>Surge</td><td>Stop the wave</td><td>GKE, AKS, EKS node groups</td></tr>
+<tr><td>Blue/green node pool</td><td>Move load back</td><td>Managed clouds, Cluster API</td></tr>
+<tr><td>Immutable replacement</td><td>Previous image</td><td>Cluster API, Talos</td></tr>
+<tr><td>Blue/green cluster</td><td>Switch traffic back</td><td>Large multi-cluster platforms</td></tr>
+</tbody>
+</table>
+<p>Automation that exists for this: Rancher's <b>system-upgrade-controller</b> (k3s, RKE2), <b>Cluster API</b>, <b>kured</b> for coordinated reboots and <b>Velero</b> for backups and cluster moves. None of them skips control-plane minors.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="rehearsal">
+<div class="wrap grid2">
+<div>
+<h2>The rehearsal: four questions, four answers</h2>
+<p>Copy the shape that matters, not the whole system: one control plane, two workers on 1.30, <b>no kube-proxy</b>, Cilium in replacement mode. Move only the control plane, 1.30 → 1.33.</p>
+<table class="stack">
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Does kubeadm accept the control-plane node's own kubelet staying on 1.30?</td><td>Yes, at all three steps. The control-plane node is not drained either.</td></tr>
+<tr><td>Does the kubeadm package pull the kubelet package?</td><td>No: it only depends on <span class="mono">cri-tools</span>.</td></tr>
+<tr><td>Does kubeadm bring kube-proxy back?</td><td><b>On 1.32, yes.</b> With <span class="mono">--skip-phases=addon/kube-proxy</span>, no.</td></tr>
+<tr><td>Do workloads work with API 1.33 and kubelets 1.30?</td><td>Yes: nodes Ready, Service reachable by DNS from a new pod, exec and logs.</td></tr>
+</tbody>
+</table>
+<p>Run it yourself: <a href="../../labs/kubeadm-cp-only-upgrade/">lab</a>, about 15 minutes on a laptop.</p>
+</div>
+<figure style="margin-top:0">
+<div class="dg wide"><img src="diagrams/kubeadm-phases.svg" alt="kubeadm phases: preflight, static pods, kubelet config, CoreDNS, kube-proxy (skip from 1.32)."></div>
+<figcaption>The phases of one control-plane step. The last one is what the rehearsal found must be skipped.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="findings">
+<div class="wrap">
+<h2>Audit findings, as reusable patterns</h2>
+<table class="stack">
+<thead><tr><th>Pattern</th><th>What would have happened</th><th>Severity</th><th>Correction</th></tr></thead>
+<tbody>
+<tr><td>A tool's default re-applies what you removed on purpose</td><td>kubeadm ≥1.32 reinstalls kube-proxy next to Cilium</td><td>High</td><td>Skip the addon phase; check its absence after every step</td></tr>
+<tr><td>The vendor manifest overwrites a local setting</td><td>Longhorn's manifest resets the StorageClass to 3 replicas; new volumes degraded on 2 data nodes</td><td>High</td><td>Patch the manifest before applying; change the ConfigMap, not the StorageClass</td></tr>
+<tr><td>Compute moved before data</td><td>Drain before replica eviction: one copy during rebuild</td><td>High</td><td>Evacuate, wait for zero replicas, then drain</td></tr>
+<tr><td>Backup does not cover what the change touches</td><td>4 of 7 namespaces with volumes backed up</td><td>High</td><td>One backup command for every namespace with data</td></tr>
+<tr><td>Backup stored next to what it protects</td><td>etcd snapshot on the etcd disk</td><td>Medium</td><td>Copy off the node first</td></tr>
+<tr><td>No rollback for the riskiest step</td><td>No etcd restore procedure</td><td>Medium</td><td>kubeadm backups, then <span class="mono">etcdutl snapshot restore</span></td></tr>
+<tr><td>Client tooling outside the skew</td><td>kubectl 1.30 against API 1.33</td><td>Low</td><td>Operators use their own kubectl ≥1.32</td></tr>
+</tbody>
+</table>
+<div class="callout"><b>And one without a pattern:</b> a backup that has never been restored is a hypothesis. The first action before the first window is a test restore.</div>
+</div>
+</section>
+
+<section class="band" id="execution">
+<div class="wrap grid2">
+<div>
+<h2>Execution: windows, gates and aborts</h2>
+<table class="stack">
+<thead><tr><th>Window</th><th>Change</th><th>Impact</th></tr></thead>
+<tbody>
+<tr><td>M</td><td>2 nodes leave, replicas 3 → 2</td><td>seconds</td></tr>
+<tr><td>L1–L3</td><td>Longhorn 1.6, 1.7, 1.8, live engines</td><td>none</td></tr>
+<tr><td>K1–K3</td><td>API server 1.31, 1.32, 1.33</td><td>API down minutes</td></tr>
+<tr><td>P</td><td>Gateway API CRDs, controllers, new data path</td><td>seconds</td></tr>
+</tbody>
+</table>
+<h3>Go / no-go (every window)</h3>
+<ol class="steps">
+<li>Tenants informed.</li>
+<li>Baseline saved off the cluster.</li>
+<li>Every volume healthy.</li>
+<li>Fresh backup for every namespace with data.</li>
+<li>etcd snapshot off the node (M and K).</li>
+<li>Two people: one executes, one ticks.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:6px">Abort if</h3>
+<p>a volume is faulted · a node is NotReady for over 5 minutes · kube-proxy appears · GitOps reports drift in something untouched · a node goes above 90 % memory.</p>
+<h3>One control-plane step</h3>
+<pre>sudo apt-get install -y kubeadm=1.X.Y-*      # does not pull kubelet
+sudo kubeadm config images pull --kubernetes-version v1.X.Y
+sudo kubeadm upgrade plan
+sudo kubeadm upgrade apply v1.X.Y --skip-phases=addon/kube-proxy   # from 1.32
+kubectl -n kube-system get ds,cm kube-proxy                         # NotFound
+kubectl get nodes -o wide                                           # Ready, kubelets unchanged</pre>
+<p>Generic runbooks: <a href="../../runbooks/">platform-casebook runbooks</a>.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="day2">
+<div class="wrap grid2">
+<div>
+<h2>Day 2: what the change leaves behind</h2>
+<table class="stack">
+<thead><tr><th>Asset</th><th>RPO</th><th>RTO</th></tr></thead>
+<tbody>
+<tr><td>Cluster configuration</td><td>1 day (Git: 0)</td><td>GitOps resync</td></tr>
+<tr><td>Workload volumes</td><td><b>up to 7 days</b></td><td><b>unknown until tested</b></td></tr>
+<tr><td>etcd</td><td>since last window</td><td>minutes, if off-node</td></tr>
+</tbody>
+</table>
+<p>Replicas are availability, not backup. A deletion replicates instantly. The 3-2-1 rule applies to the backup target too.</p>
+</div>
+<div>
+<h3 style="margin-top:6px">Maintenance calendar</h3>
+<table>
+<thead><tr><th>Every</th><th>Task</th></tr></thead>
+<tbody>
+<tr><td>week</td><td>Backups completed, unhealthy volumes</td></tr>
+<tr><td>month</td><td>Test restore of one namespace; OS patches with coordinated reboots</td></tr>
+<tr><td>quarter</td><td>Version log against vendor matrices; certificate expiry; etcd defrag</td></tr>
+<tr><td>4 months</td><td>One Kubernetes minor</td></tr>
+<tr><td>year</td><td>Full disaster drill; capacity and node count review</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="incidents">
+<div class="wrap">
+<h2>Public incidents with the same shape</h2>
+<div class="cards">
+<div class="card"><h4>Reddit, March 2023</h4><p>An upgrade to Kubernetes 1.24 took much of the site down for about five hours: the CNI configuration relied on a node label that version stopped setting. Same boundary as the kube-proxy finding.</p></div>
+<div class="card"><h4>GitLab.com, January 2017</h4><p>After an accidental deletion on the primary database, several backup mechanisms turned out not to work, and hours of data were lost. Same lesson as the untested restore.</p></div>
+<div class="card"><h4>Atlassian, April 2022</h4><p>A maintenance script deleted customer sites because it used the wrong identifiers, and recovery took up to two weeks. Same lesson as the per-volume canary.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="method">
+<div class="wrap grid2">
+<div>
+<h2>A method you can reuse</h2>
+<ol class="steps">
+<li><b>Measure, do not remember:</b> cluster state, vendor matrices, manifests and package indexes, on the day.</li>
+<li><b>Count exposure, not steps.</b></li>
+<li><b>Turn unknowns into a rehearsal</b> with yes/no questions, copying only the shape that matters.</li>
+<li><b>Hunt defaults that undo your choices:</b> upgraders, manifests and charts re-apply theirs.</li>
+<li><b>One document to understand, one to execute:</b> ADRs and reports, then runbooks with gates.</li>
+<li><b>Write the price down</b> with an owner and a date.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:6px">Checklist for your own cluster</h3>
+<ol class="steps">
+<li>What did you remove or replace on purpose? Will the upgrader put it back?</li>
+<li>What replica count does your storage run with, and what does a drain do to it?</li>
+<li>Does your backup cover every namespace with data? When did you last restore it?</li>
+<li>How far behind are your kubelets, and how much does the next step allow?</li>
+<li>Can the remaining nodes absorb one failed node?</li>
+<li>Is there a written, rehearsed rollback for the control plane?</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band" id="workshop">
+<div class="wrap grid2">
+<div>
+<h2>Running this as a 90-minute workshop</h2>
+<table>
+<thead><tr><th class="n">Min</th><th>Block</th></tr></thead>
+<tbody>
+<tr><td class="n">0–10</td><td>The problem: three pressures; ask the room for their first plan</td></tr>
+<tr><td class="n">10–25</td><td>Concepts: skew, drain versus eviction, QoS</td></tr>
+<tr><td class="n">25–40</td><td>Exercise: count drains for each plan in groups</td></tr>
+<tr><td class="n">40–60</td><td>Live lab: watch kube-proxy come back on 1.32</td></tr>
+<tr><td class="n">60–75</td><td>Audit exercise: find the defects in the original plan</td></tr>
+<tr><td class="n">75–90</td><td>Method and checklist applied to the participants' clusters</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h3 style="margin-top:6px">Questions for the room</h3>
+<ol class="steps">
+<li>Which is safer: more copies for longer, or fewer copies for less time?</li>
+<li>Where else does a default silently undo a deliberate choice in your stack?</li>
+<li>What would change if the control plane had three nodes?</li>
+<li>What is your real RPO for volumes, and who decided it?</li>
+</ol>
+<p class="sub" style="font-size:14px">Figures are from the real change, anonymised. Names, addresses and organisations are replaced.</p>
+</div>
+</div>
+</section>
+
+<footer class="band alt">
+<div class="wrap">Mateo Gil · <a href="https://github.com/teo-devops/platform-casebook">platform-casebook</a> · text CC BY 4.0, code Apache-2.0.</div>
+</footer>
+</body>
+</html>

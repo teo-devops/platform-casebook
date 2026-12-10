@@ -1,0 +1,76 @@
+site_name: Platform Casebook
+site_description: >-
+  Real platform engineering cases (Kubernetes, bare metal, Proxmox, IaC, MLOps)
+  written as audit and consulting reports, with runbooks and labs you can reuse.
+site_author: Mateo Gil
+site_url: https://teo-devops.github.io/platform-casebook/
+repo_url: https://github.com/teo-devops/platform-casebook
+repo_name: teo-devops/platform-casebook
+edit_uri: edit/main/docs/
+copyright: Text CC BY 4.0 · Code Apache-2.0 · Mateo Gil
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: deep orange
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: deep orange
+      toggle: {icon: material/weather-sunny, name: Light mode}
+
+plugins:
+  - search
+  - blog:
+      blog_dir: blog
+      post_url_format: "{slug}"
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+
+# MkDocs excludes /templates/ by default; here it is content.
+exclude_docs: |
+  !/templates/
+
+nav:
+  - Home: README.md
+  - Cases:
+      - cases/README.md
+      - "0001 · Scale-in and control-plane-only upgrade":
+          - Report: cases/0001-scale-in-and-cp-only-upgrade/README.md
+          - "ADR 0001 · Migrate before upgrading": cases/0001-scale-in-and-cp-only-upgrade/decisions/0001-migrate-before-upgrading.md
+  - Runbooks:
+      - runbooks/README.md
+      - Go / no-go for a maintenance window: runbooks/go-no-go-window.md
+      - Scale-in a cluster with replicated storage: runbooks/k8s-scale-in-replicated-storage.md
+      - Upgrade the control plane only: runbooks/k8s-control-plane-only-upgrade.md
+      - Upgrade Longhorn in place: runbooks/longhorn-live-upgrade.md
+  - Labs:
+      - labs/README.md
+      - kubeadm control-plane-only upgrade: labs/kubeadm-cp-only-upgrade.md
+  - Blog:
+      - blog/index.md
+  - Templates:
+      - templates/README.md
+      - Audit report: templates/audit-report.md
+      - ADR: templates/adr.md
+      - Runbook: templates/runbook.md

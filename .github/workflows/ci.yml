@@ -1,0 +1,26 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v6
+      - name: shellcheck
+        run: shellcheck scripts/*.sh labs/*/*.sh
+      - name: yamllint
+        run: uvx yamllint==1.37.1 -s .
+      - name: no mermaid
+        run: scripts/check-no-mermaid.sh
+      - name: no client or employer names
+        env:
+          FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_TERMS }}
+        run: scripts/check-forbidden.sh
+      - name: build site (strict)
+        run: uvx --with mkdocs-material==9.6.14 mkdocs==1.6.1 build --strict --site-dir site

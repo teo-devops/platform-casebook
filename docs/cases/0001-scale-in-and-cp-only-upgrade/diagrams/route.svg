@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 250" role="img" aria-labelledby="route-title route-desc">
+<title id="route-title">Migration route in five maintenance windows</title>
+<desc id="route-desc">From today to the new data path: two nodes leave, three storage upgrades and three control-plane upgrades follow; only the first window drains nodes.</desc>
+<style>
+text{font-family:Geist,"Inter","Segoe UI",system-ui,sans-serif;fill:#2d3142}
+.m{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;fill:#5a6580}
+.t{font-size:13px;font-weight:600}.s{font-size:12px;fill:#4f5d75}
+.lbl{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;fill:#4f5d75;letter-spacing:.02em}
+.bg{fill:#f5f5f5}.box{fill:#fff;stroke:#2d3142;stroke-opacity:.55;stroke-width:1.2}
+.box2{fill:#ececec;stroke:rgba(45,49,66,.14)}.fo{fill:rgba(191,69,32,.09);stroke:#bf4520;stroke-width:1.6}
+.ln{stroke:#4f5d75;stroke-width:1.4;fill:none}.la{stroke:#bf4520;stroke-width:2;fill:none}
+.rule{stroke:rgba(45,49,66,.16)}.mask{fill:#fff}.acc{fill:#bf4520}.at{fill:#bf4520}
+.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
+@media (prefers-color-scheme: dark){
+text{fill:#f2f2f2}.m{fill:#9aa3b8}.s,.lbl{fill:#bfc0c0}.bg{fill:#23263a}
+.box{fill:#2a2e43;stroke:#f2f2f2;stroke-opacity:.5}.box2{fill:#2f3348;stroke:rgba(245,245,245,.14)}
+.fo{fill:rgba(240,138,89,.12);stroke:#f08a59}.la{stroke:#f08a59}.acc,.at{fill:#f08a59}
+.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}.rule{stroke:rgba(245,245,245,.16)}}
+</style>
+<defs><marker id="route-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mut"/></marker>
+<marker id="route-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>
+<rect width="1100" height="250" class="bg"/>
+<line x1="90" y1="104" x2="1010" y2="104" class="ln" marker-end="url(#route-ah)"/><circle cx="90" cy="104" r="12" class="box"/><text x="90" y="64" text-anchor="middle" class="t">TODAY</text><text x="90" y="150" text-anchor="middle" class="m">5 nodes · k8s 1.30</text><text x="90" y="168" text-anchor="middle" class="m">storage ×3 replicas</text><circle cx="290" cy="104" r="16" class="fo"/><text x="290" y="108" text-anchor="middle" class="t at">M</text><text x="290" y="64" text-anchor="middle" class="t">Scale-in</text><text x="290" y="150" text-anchor="middle" class="m">2 drains, data evacuated first</text><text x="290" y="168" text-anchor="middle" class="m">3 nodes · 2 replicas</text><text x="290" y="186" text-anchor="middle" class="s">platform team + network</text><circle cx="490" cy="104" r="14" class="box"/><text x="490" y="108" text-anchor="middle" class="t">L</text><text x="490" y="64" text-anchor="middle" class="t">Storage ×3</text><text x="490" y="150" text-anchor="middle" class="m">1.6 → 1.7 → 1.8</text><text x="490" y="168" text-anchor="middle" class="m">in place, 0 drains</text><circle cx="690" cy="104" r="14" class="box"/><text x="690" y="108" text-anchor="middle" class="t">K</text><text x="690" y="64" text-anchor="middle" class="t">Control plane ×3</text><text x="690" y="150" text-anchor="middle" class="m">apiserver 1.31 → 1.33</text><text x="690" y="168" text-anchor="middle" class="m">kubelets stay on 1.30</text><text x="690" y="186" text-anchor="middle" class="s at">--skip-phases kube-proxy</text><circle cx="890" cy="104" r="14" class="box"/><text x="890" y="108" text-anchor="middle" class="t">P</text><text x="890" y="64" text-anchor="middle" class="t">New data path</text><text x="890" y="150" text-anchor="middle" class="m">Gateway API CRDs v1.6</text><text x="890" y="168" text-anchor="middle" class="m">new gateway controller</text><text x="890" y="186" text-anchor="middle" class="s">release tag</text><text x="1040" y="108" class="s">Next phase</text><text x="1040" y="126" class="m">later</text><rect x="190" y="214" width="200" height="22" rx="3" class="fo"/><text x="290" y="229" text-anchor="middle" class="lbl at">ONLY WINDOW WITH DRAINS</text>
+</svg>

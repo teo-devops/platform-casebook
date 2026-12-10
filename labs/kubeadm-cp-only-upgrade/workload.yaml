@@ -1,0 +1,27 @@
+# A Deployment spread over the two workers and a Service in front of it.
+# check.sh calls it by DNS from a fresh pod after every control-plane step.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: echo, namespace: default}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: echo}}
+  template:
+    metadata: {labels: {app: echo}}
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: echo}}
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: echo
+          image: registry.k8s.io/e2e-test-images/agnhost:2.52
+          args: ["netexec", "--http-port=8080"]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: echo, namespace: default}
+spec:
+  selector: {app: echo}
+  ports: [{port: 80, targetPort: 8080}]

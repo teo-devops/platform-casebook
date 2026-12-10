@@ -1,0 +1,34 @@
+# Platform Casebook
+
+**Real platform-engineering changes, written as audit and consulting reports, with the runbooks and labs to repeat them.**
+
+**Who this is for:** CTOs, heads of platform, SREs and consultants who want to see how a risky infrastructure change is analysed, decided, rehearsed and executed. It is also training material.
+**What you need first:** nothing specific to any company. Each case explains its own context.
+
+## How to read it
+
+| If you are… | Start with |
+|---|---|
+| a CTO or engineering manager | the **executive summary** and **audit findings** of a case |
+| an engineer about to do something similar | the case's **analysis**, then the **runbooks** and the **lab** |
+| running a training session | the case's **training handout** (`guide.html`), then the lab live |
+| auditing your own platform | the **method** and **checklist** at the end of each case |
+
+## Cases
+
+| # | Case | Topics |
+|---|---|---|
+| [0001](cases/0001-scale-in-and-cp-only-upgrade/README.md) | Shrinking a production Kubernetes cluster and upgrading it without draining a single remaining node | kubeadm, version skew, Longhorn, Cilium without kube-proxy, change management |
+
+## Also here
+
+- [Runbooks](runbooks/README.md): generic, parameterised, with gates, checks and rollback.
+- [Labs](labs/README.md): reproducible rehearsals on a laptop.
+- [Blog](blog/index.md): one idea per post, drawn from the cases.
+- [Templates](templates/README.md): audit report, ADR, runbook.
+
+## Related repositories
+
+- [platform-proxmox](https://github.com/teo-devops/platform-proxmox): from bare-metal servers to a Proxmox VE cluster.
+- [pve-platform-iac](https://github.com/teo-devops/pve-platform-iac): self-service VMs and k3s clusters on Proxmox, by pull request.
+- [rpi-k3s-homelab](https://github.com/teo-devops/rpi-k3s-homelab): a K3s course on Raspberry Pi with Cilium and GitOps.

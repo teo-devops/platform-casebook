@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" role="img" aria-labelledby="strategies-title strategies-desc">
+<title id="strategies-title">Upgrade strategies by extra hardware and data exposure</title>
+<desc id="strategies-desc">Strategies that need more spare hardware expose data less; the control-plane-only approach needs neither, but accumulates version skew.</desc>
+<style>
+text{font-family:Geist,"Inter","Segoe UI",system-ui,sans-serif;fill:#2d3142}
+.m{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;fill:#5a6580}
+.t{font-size:13px;font-weight:600}.s{font-size:12px;fill:#4f5d75}
+.lbl{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;fill:#4f5d75;letter-spacing:.02em}
+.bg{fill:#f5f5f5}.box{fill:#fff;stroke:#2d3142;stroke-opacity:.55;stroke-width:1.2}
+.box2{fill:#ececec;stroke:rgba(45,49,66,.14)}.fo{fill:rgba(191,69,32,.09);stroke:#bf4520;stroke-width:1.6}
+.ln{stroke:#4f5d75;stroke-width:1.4;fill:none}.la{stroke:#bf4520;stroke-width:2;fill:none}
+.rule{stroke:rgba(45,49,66,.16)}.mask{fill:#fff}.acc{fill:#bf4520}.at{fill:#bf4520}
+.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
+@media (prefers-color-scheme: dark){
+text{fill:#f2f2f2}.m{fill:#9aa3b8}.s,.lbl{fill:#bfc0c0}.bg{fill:#23263a}
+.box{fill:#2a2e43;stroke:#f2f2f2;stroke-opacity:.5}.box2{fill:#2f3348;stroke:rgba(245,245,245,.14)}
+.fo{fill:rgba(240,138,89,.12);stroke:#f08a59}.la{stroke:#f08a59}.acc,.at{fill:#f08a59}
+.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}.rule{stroke:rgba(245,245,245,.16)}}
+</style>
+<defs><marker id="strategies-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mut"/></marker>
+<marker id="strategies-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>
+<rect width="520" height="420" class="bg"/>
+<line x1="70" y1="360" x2="500" y2="360" class="ln"/><line x1="70" y1="360" x2="70" y2="30" class="ln"/><text x="285" y="396" text-anchor="middle" class="s">extra hardware needed →</text><text x="22" y="200" class="s" transform="rotate(-90 22 200)" text-anchor="middle">data exposure →</text><circle cx="110" cy="90" r="9" class="mut"/><text x="126" y="86" class="t">Full in-place</text><text x="126" y="104" class="m">drain every node × step</text><circle cx="110" cy="320" r="11" class="fo"/><text x="128" y="316" class="t at">Control plane only</text><text x="128" y="334" class="m">this case · pays in skew</text><circle cx="270" cy="200" r="9" class="mut"/><text x="286" y="196" class="t">Surge</text><text x="286" y="214" class="m">add 1 new, remove 1 old</text><circle cx="370" cy="270" r="9" class="mut"/><text x="300" y="294" class="t">Blue/green node pool</text><circle cx="460" cy="320" r="9" class="mut"/><text x="380" y="350" class="t">Blue/green cluster</text>
+</svg>

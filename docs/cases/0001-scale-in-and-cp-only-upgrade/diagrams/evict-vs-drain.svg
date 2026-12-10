@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 390" role="img" aria-labelledby="evict-vs-drain-title evict-vs-drain-desc">
+<title id="evict-vs-drain-title">Drain first versus evacuate first</title>
+<desc id="evict-vs-drain-desc">Draining first leaves a volume with one reachable copy until it rebuilds; evacuating replicas first keeps two copies the whole time.</desc>
+<style>
+text{font-family:Geist,"Inter","Segoe UI",system-ui,sans-serif;fill:#2d3142}
+.m{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;fill:#5a6580}
+.t{font-size:13px;font-weight:600}.s{font-size:12px;fill:#4f5d75}
+.lbl{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;fill:#4f5d75;letter-spacing:.02em}
+.bg{fill:#f5f5f5}.box{fill:#fff;stroke:#2d3142;stroke-opacity:.55;stroke-width:1.2}
+.box2{fill:#ececec;stroke:rgba(45,49,66,.14)}.fo{fill:rgba(191,69,32,.09);stroke:#bf4520;stroke-width:1.6}
+.ln{stroke:#4f5d75;stroke-width:1.4;fill:none}.la{stroke:#bf4520;stroke-width:2;fill:none}
+.rule{stroke:rgba(45,49,66,.16)}.mask{fill:#fff}.acc{fill:#bf4520}.at{fill:#bf4520}
+.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
+@media (prefers-color-scheme: dark){
+text{fill:#f2f2f2}.m{fill:#9aa3b8}.s,.lbl{fill:#bfc0c0}.bg{fill:#23263a}
+.box{fill:#2a2e43;stroke:#f2f2f2;stroke-opacity:.5}.box2{fill:#2f3348;stroke:rgba(245,245,245,.14)}
+.fo{fill:rgba(240,138,89,.12);stroke:#f08a59}.la{stroke:#f08a59}.acc,.at{fill:#f08a59}
+.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}.rule{stroke:rgba(245,245,245,.16)}}
+</style>
+<defs><marker id="evict-vs-drain-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mut"/></marker>
+<marker id="evict-vs-drain-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>
+<rect width="540" height="390" class="bg"/>
+<text x="20" y="26" class="lbl">A · DRAIN FIRST</text><rect x="20" y="40" width="150" height="62" rx="6" class="box"/><text x="95" y="60" text-anchor="middle" class="t">t0 · normal</text><circle cx="70" cy="84" r="8" class="ink"/><circle cx="120" cy="84" r="8" class="ink"/><rect x="190" y="40" width="150" height="62" rx="6" class="fo"/><text x="265" y="60" text-anchor="middle" class="t">t1 · drain</text><circle cx="240" cy="84" r="8" class="ink"/><circle cx="290" cy="84" r="8" class="gone"/><rect x="360" y="40" width="160" height="62" rx="6" class="box"/><text x="440" y="60" text-anchor="middle" class="t">t2 · rebuild</text><circle cx="410" cy="84" r="8" class="ink"/><circle cx="460" cy="84" r="8" class="ink"/><text x="190" y="122" class="s at">between t1 and t2: a single copy</text><text x="20" y="176" class="lbl">B · EVACUATE FIRST</text><rect x="20" y="190" width="150" height="62" rx="6" class="box"/><text x="95" y="210" text-anchor="middle" class="t">t0 · normal</text><circle cx="70" cy="234" r="8" class="ink"/><circle cx="120" cy="234" r="8" class="ink"/><rect x="190" y="190" width="150" height="62" rx="6" class="box"/><text x="265" y="210" text-anchor="middle" class="t">t1 · eviction</text><circle cx="230" cy="234" r="8" class="ink"/><circle cx="265" cy="234" r="8" class="ink"/><circle cx="300" cy="234" r="8" class="mut"/><rect x="360" y="190" width="160" height="62" rx="6" class="box"/><text x="440" y="210" text-anchor="middle" class="t">t2 · drain</text><circle cx="410" cy="234" r="8" class="ink"/><circle cx="460" cy="234" r="8" class="ink"/><text x="190" y="272" class="s">the new copy exists before the old one goes</text><line x1="20" y1="300" x2="520" y2="300" class="rule"/><circle cx="32" cy="328" r="7" class="ink"/><text x="46" y="332" class="s">healthy replica</text><circle cx="152" cy="328" r="7" class="mut"/><text x="166" y="332" class="s">replica being rebuilt or retired</text><circle cx="32" cy="358" r="7" class="gone"/><text x="46" y="362" class="s">unreachable replica (node drained)</text>
+</svg>
