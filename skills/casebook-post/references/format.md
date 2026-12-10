@@ -8,7 +8,7 @@ The executable version of this document is `scripts/check_structure.py`. Anythin
 ```
 docs/
   README.md                     home: table of cases                       (checked: lists each case)
-  cases/README.md               table of cases                             (checked)
+  cases/README.md               table of cases, with a Blog posts column   (checked: lists each post)
   cases/NNNN-<slug>/
     README.md                   the audit report                           (checked)
     guide.html                  the training handout                       (checked)
@@ -33,6 +33,7 @@ mkdocs.yml                      nav entry per case                         (chec
 | Title | `# Case NNNN · <the outcome, as a sentence>` **(checked)** |
 | Header | `**Who this is for:**`, `**What you need first:**`, `**Type:** … · **Stack:** … · **Outcome:** <numbers>` **(checked)** |
 | Handout link | `[guide.html](guide.html)` **(checked)** |
+| Read next | Right after the handout link, an admonition `!!! tip "Read next"` listing the blog posts **(checked: every post of the case)**, runbooks and labs that come from the case |
 | Sections, in order | `## 1. Executive summary`, `## 2. Situation`, `## 3. Constraints`, `## 4. Analysis`, `## 5. Decision`, `## 6. Validation…`, `## 7. Audit findings`, `## 8. Execution`, `## 9. A method you can reuse`, then appendices, `## Glossary` last **(checked)** |
 | Executive summary | Half a page: the risk, the decision, what was validated, what the audit corrected, residual risk. Hero diagram right after it. |
 | Situation | A before / after table. Only facts that shape decisions. |
@@ -105,7 +106,8 @@ Hook: situation, tension and the number that settles it. ≤ 120 words.    (chec
 Full case, written as an audit report: [Case NNNN](../../cases/NNNN-…/README.md).   (checked: last line)
 ```
 
-At most 1200 words outside code blocks **(checked)**. Categories reuse existing ones when they fit:
+At most 1200 words outside code blocks **(checked)**. The case's "Read next" block and its row in
+`docs/cases/README.md` link the post **(checked)**: a post nobody can reach from its case is not published. Categories reuse existing ones when they fit:
 Kubernetes, Storage, Change management, Proxmox, IaC, MLOps, Observability, Security.
 
 ## Placeholders

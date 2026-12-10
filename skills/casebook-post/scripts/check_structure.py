@@ -70,7 +70,8 @@ def check_case(cdir):
     r = read(readme)
     if not r.startswith(f"# Case {num} · "):
         bad(readme, f'first line must be "# Case {num} · <outcome as a sentence>"')
-    for need in ["**Who this is for:**", "**What you need first:**", "**Type:**", "](guide.html)"]:
+    for need in ["**Who this is for:**", "**What you need first:**", "**Type:**", "](guide.html)",
+                 '!!! tip "Read next"']:
         if need not in r:
             bad(readme, f"missing {need}")
     pos = -1
@@ -205,6 +206,11 @@ def check_post(path, cases):
     if TAKEAWAY not in body:
         bad(path, f'missing "{TAKEAWAY}"')
     if cdir:
+        link = f"blog/posts/{fname}"
+        if link not in read(os.path.join(cdir, "README.md")):
+            bad(os.path.join(cdir, "README.md"), f'"Read next" block must link the post {link}')
+        if link not in read(os.path.join(DOCS, "cases", "README.md")):
+            bad(os.path.join(DOCS, "cases", "README.md"), f"the case row must list the post {link}")
         closing = f"Full case, written as an audit report: [Case {case}](../../cases/{os.path.basename(cdir)}/README.md)."
         if not body.rstrip().endswith(closing):
             bad(path, f'must end with: {closing}')

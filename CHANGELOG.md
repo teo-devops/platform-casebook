@@ -7,6 +7,8 @@
   alternatives, immutable second copy), with a new diagram, also in the training handout.
 - Runbook: Velero coverage check, monthly restore test, move to a new object store.
 - Lab: Velero 1.19 on SeaweedFS 4.57 with a measured backup, restore test and restore.
+- Each case opens with a "Read next" block (posts, runbooks, labs) and the cases index lists
+  the posts of each case; `make structure` requires both for every post.
 
 ## 0.2.0 — 2026-12-10
 
