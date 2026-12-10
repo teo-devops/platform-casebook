@@ -4,7 +4,7 @@ date: 2026-12-10
 slug: backups-you-have-restored
 series: platform-casebook
 part: 2
-case: "0001"
+case: "0002"
 categories:
   - Kubernetes
   - Storage
@@ -24,7 +24,23 @@ step. Where the backups land is the part teams tend to postpone.
 
 <!-- more -->
 
-![Where the backups land: cluster, dedicated storage and an off-site copy, each a failure domain](../../cases/0001-scale-in-and-cp-only-upgrade/diagrams/backup-architecture.svg)
+![Where the backups land: cluster, dedicated storage and an off-site copy, each a failure domain](../../cases/0002-backup-target-and-restore/diagrams/backup-architecture.svg)
+
+## The tool was never the difference
+
+To check whether this was one cluster's problem or a pattern, I scored three backup stacks
+against the same eight questions: that cluster, the open-source Velero tooling I publish
+(`Kubernetes-Backup-Tool` with `minIO-docker`), and the Proxmox Backup Server design of a
+Proxmox platform, which stores on SeaweedFS on other hardware.
+
+![Three backup stacks scored against the same eight criteria](../../cases/0002-backup-target-and-restore/diagrams/scorecard.svg)
+
+My own Velero tooling scored no better than the cluster: a hand-kept namespace list, a weekly data
+backup, plain HTTP, the default repository password, and a plugin pinned for Velero 1.13 while
+the unpinned chart installs 1.18. The Proxmox design passed seven of eight with an ordinary tool.
+It was written starting from "if the host goes down, a copy that lives on it goes with it" and
+ends with a restore test. The Kubernetes tooling ends when `velero backup-location get` says
+`Available`. None of the three keeps a copy out of reach of its own backup key.
 
 ## Coverage is a query, not a memory
 
@@ -98,4 +114,4 @@ write down the time, delete the scratch namespace. Production is never touched.
 Commands for all four: [runbook](../../runbooks/velero-coverage-restore-test-and-move.md).
 Rehearsal: [lab](../../labs/velero-seaweedfs-restore.md).
 
-Full case, written as an audit report: [Case 0001](../../cases/0001-scale-in-and-cp-only-upgrade/README.md).
+Full case, written as an audit report: [Case 0002](../../cases/0002-backup-target-and-restore/README.md).

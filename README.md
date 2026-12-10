@@ -29,6 +29,10 @@ Start with the guide: [docs/README.md](docs/README.md).
 
 A shared bare-metal Kubernetes cluster gave two of its five servers to virtualization and had to move from 1.30 to 1.33 in the same quarter, with its volumes replicated on the workers' own disks. Shrinking first and upgrading only the control plane cut the number of node drains from seventeen to two. A rehearsal caught `kubeadm` ≥1.32 reinstalling kube-proxy next to Cilium. The audit fixed seven plan defects before execution, including a vendor manifest that silently resets the storage replica count. [Read the case](docs/cases/0001-scale-in-and-cp-only-upgrade/README.md).
 
+## Case 0002 in one paragraph
+
+Velero wrote weekly to a single MinIO server in a virtual machine, from a hand-kept list of namespaces, and nothing had ever been restored. Scoring three backup stacks against the same eight criteria (that cluster, the open-source Velero tooling, and Proxmox Backup Server on SeaweedFS) showed the difference is not the tool but whether the backup was written as a recovery procedure. The decision: one maintained S3 on dedicated hardware, an immutable off-site copy, coverage by default and a monthly restore test, rehearsed with a namespace restored and verified in 9 s. [Read the case](docs/cases/0002-backup-target-and-restore/README.md).
+
 ## Working with the repository
 
 ```bash

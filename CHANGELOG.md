@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-10
+
+- Case 0002: backup target and restore. Three backup stacks scored against eight criteria
+  (report, ADR, training handout, three diagrams), contrasted with the open-source Velero tooling
+  and the Proxmox Backup Server design in the related repositories.
+- Case 0001: appendix B, the backup diagram and the backup paragraph of the handout move to case 0002.
+- Blog part 2, the Velero runbook and the SeaweedFS lab now belong to case 0002.
+
 ## 0.3.0 — 2026-12-10
 
 - Blog: "A backup you have never restored is a hypothesis" (part 2, case 0001).

@@ -341,7 +341,7 @@ kubectl get nodes -o wide                                           # Ready, kub
 </tbody>
 </table>
 <p>Replicas are availability, not backup. A deletion replicates instantly. The 3-2-1 rule applies to the backup target too.</p>
-<p>The backup target is a failure domain of its own: dedicated hardware, an S3 server that still gets security fixes (the MinIO community edition was archived in April 2026), and a second copy under object lock that Velero never writes, because Velero does not support immutability on its own bucket.</p>
+<p>Where the backups land, and whether they restore, is its own audit: <a href="../0002-backup-target-and-restore/guide.html">case 0002</a>.</p>
 </div>
 <div>
 <h3 style="margin-top:6px">Maintenance calendar</h3>
@@ -356,12 +356,6 @@ kubectl get nodes -o wide                                           # Ready, kub
 </tbody>
 </table>
 </div>
-</div>
-<div class="wrap">
-<figure>
-<div class="dg wide"><img src="diagrams/backup-architecture.svg" alt="Velero and etcd snapshots write to a dedicated object store; a copy job pushes to an off-site bucket with object lock; a monthly test restores into a scratch namespace."></div>
-<figcaption>Three failure domains. The restore test is what turns the backup into a number.</figcaption>
-</figure>
 </div>
 </section>
 

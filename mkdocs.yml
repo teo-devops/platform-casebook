@@ -59,6 +59,9 @@ nav:
       - "0001 · Scale-in and control-plane-only upgrade":
           - Report: cases/0001-scale-in-and-cp-only-upgrade/README.md
           - "ADR 0001 · Migrate before upgrading": cases/0001-scale-in-and-cp-only-upgrade/decisions/0001-migrate-before-upgrading.md
+      - "0002 · Backup target and restore":
+          - Report: cases/0002-backup-target-and-restore/README.md
+          - "ADR 0001 · Maintained S3, immutable copy": cases/0002-backup-target-and-restore/decisions/0001-maintained-s3-immutable-copy.md
   - Runbooks:
       - runbooks/README.md
       - Go / no-go for a maintenance window: runbooks/go-no-go-window.md
