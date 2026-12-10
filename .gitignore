@@ -2,3 +2,5 @@ site/
 .cache/
 labs/*/work/
 *.log
+__pycache__/
+*.pyc
