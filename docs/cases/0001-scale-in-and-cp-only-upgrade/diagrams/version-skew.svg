@@ -10,12 +10,14 @@ text{font-family:Geist,"Inter","Segoe UI",system-ui,sans-serif;fill:#2d3142}
 .box2{fill:#ececec;stroke:rgba(45,49,66,.14)}.fo{fill:rgba(191,69,32,.09);stroke:#bf4520;stroke-width:1.6}
 .ln{stroke:#4f5d75;stroke-width:1.4;fill:none}.la{stroke:#bf4520;stroke-width:2;fill:none}
 .rule{stroke:rgba(45,49,66,.16)}.mask{fill:#fff}.acc{fill:#bf4520}.at{fill:#bf4520}
-.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
+.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}
+.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
 @media (prefers-color-scheme: dark){
 text{fill:#f2f2f2}.m{fill:#9aa3b8}.s,.lbl{fill:#bfc0c0}.bg{fill:#23263a}
 .box{fill:#2a2e43;stroke:#f2f2f2;stroke-opacity:.5}.box2{fill:#2f3348;stroke:rgba(245,245,245,.14)}
 .fo{fill:rgba(240,138,89,.12);stroke:#f08a59}.la{stroke:#f08a59}.acc,.at{fill:#f08a59}
-.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}.rule{stroke:rgba(245,245,245,.16)}}
+.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}
+.rule{stroke:rgba(245,245,245,.16)}}
 </style>
 <defs><marker id="version-skew-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mut"/></marker>
 <marker id="version-skew-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>

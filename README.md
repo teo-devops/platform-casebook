@@ -36,7 +36,24 @@ make help        # targets
 make check       # shellcheck, yamllint, no Mermaid, no client names, strict site build
 make serve       # preview the site locally
 make lab-run     # run the case 0001 lab end to end (kind)
+make new-post    # scaffold a blog post (see below)
 ```
+
+## Writing a new case or post
+
+Every case and post follows one format, enforced by `make check` (and CI):
+[`skills/casebook-post`](skills/casebook-post/SKILL.md) is the procedure, usable as an agent skill
+(Claude Code or any `SKILL.md` reader), and [its format spec](skills/casebook-post/references/format.md)
+is what the checker verifies.
+
+```bash
+make new-case SLUG=<slug> TITLE="<outcome>" ADR_SLUG=<slug> ADR_TITLE="<decision>"
+make new-post SLUG=<slug> CASE=0001 TITLE="<title>"
+make diagrams    # SVGs are generated from docs/cases/*/diagrams/_src/build.py
+make check
+```
+
+Install the skill: `ln -s "$PWD/skills/casebook-post" ~/.claude/skills/casebook-post`.
 
 ## License
 

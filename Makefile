@@ -1,13 +1,14 @@
 # platform-casebook — entry point
 UVX ?= uvx
 MKDOCS = $(UVX) --with mkdocs-material==9.6.14 mkdocs==1.6.1
+KIT = skills/casebook-post/scripts
 
-.PHONY: help check lint forbidden mermaid shell serve build lab-run
+.PHONY: help check lint forbidden mermaid shell structure diagrams new-case new-post serve build lab-run
 
 help: ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
-check: lint shell mermaid forbidden build ## everything CI runs
+check: lint shell mermaid forbidden structure build ## everything CI runs
 
 lint: ## yamllint
 	$(UVX) yamllint==1.37.1 -s .
@@ -20,6 +21,18 @@ mermaid: ## no Mermaid blocks
 
 forbidden: ## no client or employer names (private list, outside the repo)
 	scripts/check-forbidden.sh
+
+structure: ## cases, posts and diagrams follow the casebook format
+	python3 $(KIT)/check_structure.py .
+
+diagrams: ## regenerate every SVG from docs/cases/*/diagrams/_src/build.py
+	@for f in docs/cases/*/diagrams/_src/build.py; do echo "  $$f"; python3 $$f || exit 1; done
+
+new-case: ## scaffold a case: SLUG= TITLE= ADR_SLUG= ADR_TITLE=
+	python3 $(KIT)/new.py case --slug "$(SLUG)" --title "$(TITLE)" --adr-slug "$(ADR_SLUG)" --adr-title "$(ADR_TITLE)"
+
+new-post: ## scaffold a blog post: SLUG= CASE=NNNN TITLE=
+	python3 $(KIT)/new.py post --slug "$(SLUG)" --case "$(CASE)" --title "$(TITLE)"
 
 build: ## build the site in strict mode
 	$(MKDOCS) build --strict --site-dir site

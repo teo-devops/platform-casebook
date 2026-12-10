@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-12-10
+
+- Skill `casebook-post`: procedure, format spec, scaffolds (`make new-case`, `make new-post`) and
+  `svgkit` for diagrams.
+- `make structure` (in `make check` and CI) enforces the format of cases, posts and diagrams.
+- Case 0001 diagrams are now generated from `diagrams/_src/build.py` (`make diagrams`).
+- Post 1 follows the post format: diagrams from the case and the closing section.
+
 ## 0.1.0 — 2026-12-11
 
 - Case 0001: scale-in and control-plane-only upgrade (report, ADR, training handout, diagrams).

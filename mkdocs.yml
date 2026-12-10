@@ -50,6 +50,7 @@ markdown_extensions:
 # MkDocs excludes /templates/ by default; here it is content.
 exclude_docs: |
   !/templates/
+  _src/
 
 nav:
   - Home: README.md

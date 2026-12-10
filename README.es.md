@@ -28,6 +28,12 @@ make serve      # vista previa de la web
 make lab-run    # laboratorio del caso 0001 en kind
 ```
 
+## Escribir un caso o un artículo nuevo
+
+Todos siguen el mismo formato, y `make check` (también en la CI) lo hace cumplir. El procedimiento
+está en la skill [`skills/casebook-post`](skills/casebook-post/SKILL.md), que sirve para Claude Code
+o cualquier agente que lea `SKILL.md`: `make new-case`, `make new-post`, `make diagrams` y `make check`.
+
 ## Repositorios relacionados
 
 [platform-proxmox](https://github.com/teo-devops/platform-proxmox) · [pve-platform-iac](https://github.com/teo-devops/pve-platform-iac) · [rpi-k3s-homelab](https://github.com/teo-devops/rpi-k3s-homelab)
