@@ -1,6 +1,7 @@
 # Templates
 
-Copy them into a new case or into your own repository.
+Copy them into your own repository. Inside this one, `make new-case` and `make new-post` scaffold
+from the same structure, and `make check` verifies it ([format](https://github.com/teo-devops/platform-casebook/blob/main/skills/casebook-post/references/format.md)).
 
 - [Audit report](audit-report.md): the structure every case in this repository follows.
 - [ADR](adr.md): one decision, its options and its consequences.
