@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making Kubernetes backups restorable: off an unmaintained MinIO and onto their own failure domain</title>
+<meta name="description" content="Three backup stacks scored against eight criteria: why Velero on an archived MinIO fails most of them, and how one maintained S3, an immutable off-site copy and a monthly restore test fix it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a consulting handout, exact and calm
+   IDEA a backup is a recovery procedure, not an installation
+   PICTURE the scorecard, then today's single failure domain, then the target
+   COLOUR paper #f5f5f5, ink #2d3142, one terracotta accent for what is critical
+   TYPE Instrument Serif headings, Geist text, Geist Mono for versions and commands
+   LAYOUT finding first, route full width, then text beside its diagram; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#23263a);--bg2:light-dark(#ececec,#2f3348);--card:light-dark(#fff,#2a2e43);--ink:light-dark(#2d3142,#f2f2f2);--muted:light-dark(#4f5d75,#bfc0c0);--rule:light-dark(rgba(45,49,66,.14),rgba(245,245,245,.14));--acc:light-dark(#bf4520,#f08a59);--acct:light-dark(rgba(191,69,32,.09),rgba(240,138,89,.12));--link:light-dark(#2e5aa8,#7fa8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--bg2)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18.5px;max-width:64ch}
+.sub{color:var(--muted)}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 "Geist Mono",monospace}
+a{color:var(--link)}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:14.5px}
+nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
+nav a:hover{color:var(--acc)}
+nav a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+figure{margin:16px 0 8px}
+.dg{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:8px}
+.dg img{display:block;width:100%;height:auto}
+.dg.wide img{min-width:820px}
+.dg.mid img{min-width:480px}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:8px;max-width:75ch}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
+th{text-align:left;font-weight:600;font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid var(--acc);background:var(--acct);padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;max-width:78ch}
+.callout b{color:var(--acc)}
+.bars{display:grid;gap:10px;margin:12px 0}
+.bar{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:14.5px}
+.bar .tr{background:var(--bg2);border-radius:3px;height:22px}
+.alt .bar .tr{background:var(--card)}
+.bar .fl{height:100%;border-radius:3px;background:var(--muted)}
+.bar .fl.a{background:var(--acc)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:15.5px}
+.card p{font-size:15px;margin:0}
+ol.steps{padding-left:1.2em;max-width:78ch}
+ol.steps li{margin-bottom:8px}
+.tag{display:inline-block;font:500 12px "Geist Mono",monospace;border:1px solid var(--acc);color:var(--acc);border-radius:3px;padding:1px 6px;white-space:nowrap}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)": ";color:var(--muted);font-size:13px}.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>Making Kubernetes backups restorable: off an unmaintained MinIO and onto their own failure domain</h1>
+<p class="lead" style="margin-top:16px"><b>A backup is a recovery procedure, not an installation.</b> Three backup stacks scored against the same eight criteria show it: the one written as "this is lost, now what" passes seven, the ones written as "install the tool" pass none fully. The decision follows: one maintained S3 on its own hardware, a copy nothing on the platform can delete, and a restore every month.</p>
+<p class="sub">Training handout for case 0002 of <a href="https://github.com/teo-devops/platform-casebook">platform-casebook</a>. No prior knowledge of the platform is needed. Full audit report: <a href="./">case 0002</a>.</p>
+<figure>
+<div class="dg wide"><img src="diagrams/scorecard.svg" alt="Three backup stacks against eight criteria: the production cluster and the open-source Velero tooling miss most; the Proxmox layer meets all but the off-site immutable copy, which none of the three has."></div>
+<figcaption>The highlighted row is the gap all three share: no off-site copy that nothing on the platform can delete.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav aria-label="Sections">
+<a href="#problem">Problem</a><a href="#concepts">Concepts</a><a href="#decision">Decision</a><a href="#rehearsal">Validation</a><a href="#findings">Audit findings</a><a href="#execution">Execution</a><a href="#method">Method</a><a href="#workshop">Workshop</a>
+</nav>
+
+<section class="band" id="problem">
+<div class="wrap grid2">
+<div>
+<h2>The problem: a safety net nobody had tested</h2>
+<p><b>Coverage by memory.</b> The schedule listed namespaces by hand. Before a risky change, the backup covered 4 of the 7 namespaces that held data.</p>
+<p><b>One failure domain.</b> Velero wrote weekly to a single MinIO server in a virtual machine on the same platform, with the same administrators.</p>
+<p><b>Unmaintained software.</b> MinIO's community edition was archived in April 2026; its last release is from October 2025.</p>
+<div class="callout"><b>The tension.</b> Every dashboard said <code>Available</code> and <code>Completed</code>. None of them said whether anything would come back.</div>
+</div>
+<figure>
+<div class="dg mid"><img src="diagrams/backup-today.svg" alt="Velero writes weekly to one MinIO server in a virtual machine, inside the same platform and under the same admin."></div>
+<figcaption>Cluster, store, admin and key: one failure domain.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="concepts">
+<div class="wrap grid2">
+<div>
+<h3>1. RPO and RTO are measured, not configured</h3>
+<p>The recovery point objective is the age of the newest backup you can use; the recovery time objective is how long the restore takes. A cron line gives the first; only a restore gives the second.</p>
+<h3>2. 3-2-1, plus one copy nobody can delete</h3>
+<p>Three copies, two media, one off-site; and one of them immutable. S3 object lock refuses deletes for a retention period. Velero cannot run on a locked bucket, so the locked copy is written by a separate job with its own key.</p>
+<h3>3. Replicas are not backups</h3>
+<p>A replicated volume replicates a deletion in milliseconds. Erasure coding on one disk detects corruption; it does not survive losing that disk.</p>
+</div>
+<div>
+<h3 style="margin-top:6px">Eight criteria</h3>
+<table class="stack">
+<thead><tr><th>Criterion</th><th>The question</th></tr></thead>
+<tbody>
+<tr><td>Automatic coverage</td><td>Is tomorrow's namespace backed up?</td></tr>
+<tr><td>RPO ≤ 1 day</td><td>Did someone choose the loss?</td></tr>
+<tr><td>Own hardware</td><td>Does it survive the platform?</td></tr>
+<tr><td>Maintained store</td><td>Does it still get fixes?</td></tr>
+<tr><td>Own encryption key</td><td>Can the bucket be read?</td></tr>
+<tr><td>TLS</td><td>Can transit be read?</td></tr>
+<tr><td>Immutable off-site copy</td><td>Does one copy survive a stolen key?</td></tr>
+<tr><td>Scheduled restore</td><td>Is the RTO a number?</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="decision">
+<div class="wrap grid2">
+<div>
+<h2>The decision: one maintained S3, one copy out of reach</h2>
+<p>SeaweedFS on dedicated hardware serves every backup layer, each client with its own bucket and identity. A nightly job copies to an off-site bucket with versioning and object lock. Schedules include every namespace and exclude by label; data is backed up daily; a restore runs every month.</p>
+<div class="callout"><b>What it costs.</b> One more system to run, a single server until the off-site copy exists, an hour a month of an engineer and the application owner, and Velero's default repository password until the next fresh installation.</div>
+</div>
+<div>
+<table class="stack">
+<thead><tr><th>Option</th><th>Why not, or why</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Keep MinIO, add a server</td><td>Recovery path on software without fixes</td><td>No</td></tr>
+<tr><td>AIStor Free</td><td>Single node, licence to track, second product next to SeaweedFS</td><td>Possible</td></tr>
+<tr><td>Cloud only</td><td>Egress and restore over the internet, monthly</td><td>For the off-site copy</td></tr>
+<tr><td>SeaweedFS + immutable copy</td><td>Already used by the Proxmox backups; object lock; maintained</td><td><b>Chosen</b></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="wrap">
+<figure>
+<div class="dg wide"><img src="diagrams/backup-architecture.svg" alt="Velero and etcd snapshots write to a dedicated object store; a copy job pushes to an off-site bucket with object lock; a monthly test restores into a scratch namespace."></div>
+<figcaption>Three failure domains. The restore test is what turns the backup into a number.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="rehearsal">
+<div class="wrap">
+<h2>Validation before production</h2>
+<table class="stack">
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Does Velero 1.19.0 with the AWS plugin 1.15.0 work against SeaweedFS 4.57?</td><td>Yes: location <code>Available</code>, backup with no errors or warnings.</td></tr>
+<tr><td>Is the volume data in the backup, not only the manifests?</td><td>Yes, for a <code>local</code> volume: 67,108,947 bytes uploaded by Kopia. <code>hostPath</code> volumes are skipped.</td></tr>
+<tr><td>Can a restore be tested without touching production?</td><td>Yes: a namespace mapping restored into a scratch namespace in 9 s.</td></tr>
+<tr><td>After deleting the namespace, does the data come back intact?</td><td>Yes, in 9 s, checksum verified.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band" id="findings">
+<div class="wrap">
+<h2>Audit findings, as reusable patterns</h2>
+<table class="stack">
+<thead><tr><th>Pattern</th><th>What would have happened</th><th>Severity</th><th>Correction</th></tr></thead>
+<tbody>
+<tr><td>Coverage by a hand-kept list</td><td>A new namespace gets no backup</td><td>High</td><td>Include all, exclude by label, alert on gaps</td></tr>
+<tr><td>Recovery path without fixes</td><td>An archived MinIO holds every backup</td><td>High</td><td>Maintained store; old one read-only until TTL</td></tr>
+<tr><td>Version pins that drift apart</td><td>Plugin pinned for Velero 1.13, chart installs 1.18</td><td>High</td><td>Pin chart, Velero and plugin together</td></tr>
+<tr><td>Redundancy that is not</td><td>Erasure coding over four folders of one disk</td><td>Medium</td><td>Redundancy across disks or machines, and a second copy</td></tr>
+<tr><td>Every copy behind one key</td><td>One stolen key deletes every backup</td><td>High</td><td>Off-site object-locked copy with its own key</td></tr>
+<tr><td>An RPO nobody chose</td><td>Up to 7 days lost per application</td><td>Medium</td><td>Owner states the RPO; default daily</td></tr>
+<tr><td>A restore that never happened</td><td>First restore during the incident</td><td>High</td><td>Monthly restore, time recorded</td></tr>
+<tr><td>Defaults for encryption and transport</td><td>Plain HTTP; the same repository password everywhere</td><td>Medium</td><td>TLS; own password before the first backup</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band alt" id="execution">
+<div class="wrap grid2">
+<div>
+<h2>Execution: windows, gates and aborts</h2>
+<table class="stack">
+<thead><tr><th>Window</th><th>Gate</th></tr></thead>
+<tbody>
+<tr><td>S1 store</td><td>Each identity sees only its bucket</td></tr>
+<tr><td>S2 new location, old one read-only</td><td>A backup and a restore test pass in the new location</td></tr>
+<tr><td>S3 schedules</td><td>Coverage check prints nothing</td></tr>
+<tr><td>S4 off-site copy</td><td>A delete in the copy is refused</td></tr>
+<tr><td>S5 alerts and first test</td><td>Alert fires on a paused schedule</td></tr>
+<tr><td>S6 retire MinIO</td><td>No backup left in the old location</td></tr>
+</tbody>
+</table>
+<p>Abort any window whose gate fails: nothing earlier depends on a later window, and the old location stays readable until S6.</p>
+</div>
+<div>
+<pre>velero backup-location create seaweedfs --provider aws \
+  --bucket velero --credential seaweedfs-cred=cloud \
+  --config region=us-east-1,s3ForcePathStyle=true,s3Url=https://&lt;S3&gt;
+velero backup-location set seaweedfs --default
+kubectl -n velero patch backupstoragelocation default --type merge \
+  -p '{"spec":{"accessMode":"ReadOnly"}}'
+velero restore create test-$(date +%Y%m%d) --from-backup &lt;latest&gt; \
+  --namespace-mappings shop:shop-restore-test</pre>
+</div>
+</div>
+</section>
+
+<section class="band" id="method">
+<div class="wrap grid2">
+<div>
+<h2>A method you can reuse</h2>
+<ol class="steps">
+<li>Score every backup stack against the same criteria, including the ones you trust.</li>
+<li>Write the backup as a recovery procedure: start from "this is lost".</li>
+<li>Make coverage the default and alert on what is missing.</li>
+<li>Give the backup its own hardware, credentials and maintained software.</li>
+<li>Keep one copy out of reach of every credential the platform holds.</li>
+<li>Measure the restore; write the time down as the RTO.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:6px">Checklist for your own platform</h3>
+<ol class="steps">
+<li>Something created today is in tomorrow's backup without editing a list.</li>
+<li>The application owner chose the RPO.</li>
+<li>The store runs on hardware the platform does not, and gets fixes.</li>
+<li>The encryption key is yours and lives outside the infrastructure.</li>
+<li>One copy is off-site and immutable.</li>
+<li>Something was restored this month, and timed.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="workshop">
+<div class="wrap grid2">
+<div>
+<h2>Running this as a 90-minute workshop</h2>
+<table>
+<thead><tr><th class="n">Min</th><th>Block</th></tr></thead>
+<tbody>
+<tr><td class="n">0–10</td><td>The safety net nobody tested</td></tr>
+<tr><td class="n">10–30</td><td>Each table scores its own backup stack against the eight criteria</td></tr>
+<tr><td class="n">30–45</td><td>The scorecard: why the procedure, not the tool, makes the difference</td></tr>
+<tr><td class="n">45–75</td><td>Live: the lab's backup, restore test and restore, timed</td></tr>
+<tr><td class="n">75–90</td><td>Findings, and the first window each team would run</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h3 style="margin-top:6px">Questions for the room</h3>
+<ol class="steps">
+<li>Which namespace or VM did you create last, and is it in last night's backup?</li>
+<li>Who could delete every copy of your backups with one key?</li>
+<li>How long did your last restore take, and when was it?</li>
+</ol>
+<p class="sub" style="font-size:14px">Figures are from the real change, anonymised. Names, addresses and organisations are replaced.</p>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">Mateo Gil · <a href="https://github.com/teo-devops/platform-casebook">platform-casebook</a> · text CC BY 4.0, code Apache-2.0.</div>
+</footer>
+</body>
+</html>

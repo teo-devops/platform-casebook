@@ -100,29 +100,3 @@ w+='<rect x="20" y="192" width="300" height="60" rx="6" class="box2"/><text x="3
 w+='<line x1="360" y1="56" x2="360" y2="236" class="la" marker-end="#AA"/><text x="376" y="70" class="s">evicted first</text><text x="376" y="240" class="s">evicted last</text>'
 w+='<text x="20" y="282" class="s">in this case: hundreds of pods without limits, almost all in row 1</text>'
 svg(OUT,'qos-eviction',540,300,'Eviction order under memory pressure','When a node runs out of memory the kubelet evicts BestEffort pods first, then Burstable pods above their requests, and Guaranteed pods last.',w)
-
-
-def zone(x, y, w, h, text):
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" class="box2"/>'
-            f'<rect x="{x + 12}" y="{y - 8}" width="{len(text) * 7 + 12}" height="16" class="mask"/>'
-            f'<text x="{x + 18}" y="{y + 4}" class="lbl">{text}</text>')
-
-
-k = zone(20, 40, 280, 290, "CLUSTER") + zone(360, 40, 280, 290, "DEDICATED STORAGE") + zone(700, 40, 280, 290, "OFF-SITE, OTHER ADMIN")
-# connectors first, boxes on top
-k += '<path d="M280,104 H322 Q330,104 330,112 V132 Q330,140 338,140 H378" class="ln" marker-end="#AH"/>'
-k += '<line x1="280" y1="184" x2="378" y2="184" class="ln" marker-end="#AH"/>'
-k += '<line x1="620" y1="164" x2="718" y2="164" class="ln" marker-end="#AH"/>'
-k += '<rect x="632" y="140" width="76" height="16" class="mask"/><text x="670" y="152" text-anchor="middle" class="lbl">COPY ONLY</text>'
-k += '<path d="M500,212 V256 Q500,264 492,264 H282" class="ln" stroke-dasharray="5 4" marker-end="#AH"/>'
-k += '<rect x="342" y="236" width="104" height="16" class="mask"/><text x="394" y="248" text-anchor="middle" class="lbl">RESTORE TEST</text>'
-k += node(40, 76, "Velero", "schedules · Kopia uploader", w=240, h=56)
-k += node(40, 156, "etcd snapshot", "cp-1, before each window", w=240, h=56)
-k += node(40, 236, "Restore test", "scratch namespace, monthly", cls="fo", w=240, h=56)
-k += node(380, 116, "Primary object store", "SeaweedFS, Garage or NAS S3", w=240, h=96, sub2="versioned · lifecycle expiry")
-k += node(720, 116, "Off-site copy", "object lock, governance", cls="fo", w=240, h=96, sub2="Velero never writes here")
-k += ('<text x="20" y="356" class="s">Each zone is a failure domain: one disk failure, one admin mistake or one stolen key '
-      'must not reach two of them.</text>')
-svg(OUT, "backup-architecture", 1000, 372, "Where the backups land",
-    "Velero and the etcd snapshots write to a dedicated object store on its own hardware; a copy job pushes to an "
-    "off-site bucket with object lock that Velero never writes to, and a monthly test restores into a scratch namespace.", k)

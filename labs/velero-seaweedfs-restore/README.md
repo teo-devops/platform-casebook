@@ -5,7 +5,7 @@ namespace while the original keeps running, deletes the original, restores it an
 by checksum. Each step prints how long it took.
 
 Explanation: [docs/labs/velero-seaweedfs-restore.md](../../docs/labs/velero-seaweedfs-restore.md).
-Case: [0001, appendix B](../../docs/cases/0001-scale-in-and-cp-only-upgrade/README.md).
+Case: [0002](../../docs/cases/0002-backup-target-and-restore/README.md).
 
 ```bash
 make all     # ~10 min

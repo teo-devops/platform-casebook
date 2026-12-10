@@ -9,17 +9,16 @@ Training handout with all diagrams: [guide.html](guide.html).
 
 !!! tip "Read next"
     **Blog posts from this case:**
-    [Two drains instead of seventeen](../../blog/posts/0001-two-drains-instead-of-seventeen.md) ·
-    [A backup you have never restored is a hypothesis](../../blog/posts/0002-backups-you-have-restored.md)
+    [Two drains instead of seventeen](../../blog/posts/0001-two-drains-instead-of-seventeen.md)
 
     **Runbooks:** [go / no-go](../../runbooks/go-no-go-window.md) ·
     [scale-in with replicated storage](../../runbooks/k8s-scale-in-replicated-storage.md) ·
     [control-plane-only upgrade](../../runbooks/k8s-control-plane-only-upgrade.md) ·
-    [Longhorn live upgrade](../../runbooks/longhorn-live-upgrade.md) ·
-    [Velero: coverage, restore test, new object store](../../runbooks/velero-coverage-restore-test-and-move.md)
+    [Longhorn live upgrade](../../runbooks/longhorn-live-upgrade.md)
 
-    **Labs:** [kubeadm control-plane-only upgrade](../../labs/kubeadm-cp-only-upgrade.md) ·
-    [Velero on SeaweedFS, measured restore](../../labs/velero-seaweedfs-restore.md)
+    **Labs:** [kubeadm control-plane-only upgrade](../../labs/kubeadm-cp-only-upgrade.md)
+
+    **Related case:** [0002 · Making Kubernetes backups restorable](../0002-backup-target-and-restore/README.md), the backup audit that started here.
 
 ---
 
@@ -31,7 +30,7 @@ A shared, bare-metal Kubernetes cluster had to **give two of its five servers to
 - **The decision:** shrink first, then upgrade **without draining any remaining node**. Storage is upgraded in place, and only the control plane is upgraded. Kubelets stay three versions behind, which is the maximum the Kubernetes version skew policy allows. **2 drains in total**, both on the nodes that leave, with their data evacuated beforehand.
 - **What was validated:** a rehearsal on a disposable cluster that reproduced the production shape. It showed that from 1.32 onwards, `kubeadm upgrade apply` **silently reinstalls kube-proxy** on clusters that replaced it with Cilium. That would have clashed with the CNI in production. The fix is one flag, and it is now mandatory in the runbook.
 - **What the audit corrected:** seven defects in the written plan. Among them, the official storage manifest would have **reset the replica count to three** on every upgrade, and the pre-change backup covered only four of the seven namespaces with data.
-- **Where the backups land:** a single MinIO server in a virtual machine, on software archived in April 2026. The recommended target is dedicated hardware with a maintained S3 (SeaweedFS was rehearsed: a 64 MiB namespace restored in 9 s), plus an off-site copy under object lock that Velero never writes ([appendix B](#appendix-b-where-the-backups-land)).
+- **Where the backups land:** a single MinIO server in a virtual machine, on software archived in April 2026. That became its own audit: [case 0002](../0002-backup-target-and-restore/README.md).
 - **Residual risk, accepted and written down:** no N-1 capacity after the change (memory at ~89 % before load reduction), a one-week recovery point objective (RPO) for volumes, and a version skew that the next upgrade must pay back by moving kubelets first.
 
 ![The route: five maintenance windows](diagrams/route.svg)
@@ -225,52 +224,9 @@ Replicas are availability, not backup: a deletion or corruption replicates insta
 ## Appendix B · Where the backups land
 
 During the change, Velero wrote to **a single MinIO server in a virtual machine**. The plan fixed
-what was backed up (F4) and where the etcd snapshot went (F5), but not where the backups land.
-Three problems remain, and none of them is about MinIO's quality:
-
-1. **Unmaintained software in the recovery path.** The MinIO community repository says "no longer
-   maintained" and was archived in April 2026. Its last release is from October 2025. The code is
-   still AGPL-3.0, but security fixes have stopped, and the vendor now points to AIStor (a free
-   single-node edition and a commercial distributed one).
-2. **One copy.** The cluster replicates its volumes; the backup lives on one server and one set of
-   disks.
-3. **An unknown failure domain.** A virtual machine runs on a hypervisor. If that hypervisor, its
-   storage or its admin credentials are shared with the cluster, one incident reaches both.
-
-![Where the backups land](diagrams/backup-architecture.svg)
-
-**What good looks like**
-
-| Property | Why | How |
-|---|---|---|
-| Own hardware | The backup must survive the loss of the cluster and of the virtualization layer | A dedicated NAS or small server, not a VM on the platform it protects |
-| Maintained S3 | Velero speaks S3; the store must still receive security fixes | SeaweedFS, Garage, a NAS's own S3 service, Ceph RGW where Ceph already runs, or a cloud bucket |
-| Versioned bucket, lifecycle expiry | An overwrite or a deletion stays recoverable; old versions are cleaned by policy | Bucket versioning plus expiry of noncurrent versions |
-| A second copy Velero never writes | Velero's documentation states it does not support immutability on its own bucket: it rewrites backup metadata after the upload | A copy job (for example `rclone copy`, which never deletes) to an off-site bucket with object lock in governance mode |
-| Separate credentials | A leaked Velero key or a mistake with it must not reach the second copy | The copy job holds the only key to the second copy |
-| Measured restore | RPO and RTO are numbers only after a restore | A monthly restore into a scratch namespace ([runbook](../../runbooks/velero-coverage-restore-test-and-move.md)) |
-| Alerts, not reminders | A schedule that silently fails is found during the disaster | Alert when `velero_backup_last_successful_timestamp` is older than the interval plus a margin |
-
-**Options for the primary store** (state on 2026-12-10)
-
-| Option | Licence | Fits | Watch out |
-|---|---|---|---|
-| SeaweedFS | Apache-2.0 | One box to many; S3 with versioning, lifecycle expiry and object lock, plus a filer | No S3 bucket-replication API: the second copy is a copy job or its own filer sync |
-| Garage | AGPL-3.0 | Small geo-distributed clusters on modest hardware | Smaller S3 feature set: check versioning and object lock against your needs |
-| RustFS | Apache-2.0 | MinIO-compatible behaviour | Young project: rehearse before trusting it with backups |
-| NAS S3 service | Vendor | Dedicated hardware with a support contract | Check versioning and object lock in the vendor's documentation |
-| Ceph RGW | LGPL | When Ceph already runs | Too much to operate only for an S3 endpoint |
-| AIStor Free | Proprietary, free licence | Staying on MinIO's code line, single node | Licence terms and no distributed mode |
-| Cloud object storage | Provider | The off-site copy | Egress cost when you restore |
-
-**Rehearsed:** Velero 1.19.0 with the AWS plugin 1.15.0 against SeaweedFS 4.57, in a disposable
-kind cluster ([lab](../../labs/velero-seaweedfs-restore.md)). A namespace with 64 MiB on a volume
-was backed up in 7 s, restored into a scratch namespace in 9 s while the original
-kept running, deleted, and restored in 9 s, with its checksum verified each time.
-
-**Moving away from the old store** does not mean copying its bucket: add the new location, make it
-the default, set the old one to `ReadOnly` and retire it when its last backup expires
-([runbook](../../runbooks/velero-coverage-restore-test-and-move.md#3-move-to-a-new-object-store-without-losing-history)).
+what was backed up (F4) and where the etcd snapshot went (F5), but not where the backups land:
+unmaintained software, one copy, and a failure domain shared with the platform. That is a
+different audit, with its own decision and rehearsal: [case 0002](../0002-backup-target-and-restore/README.md).
 
 ## Appendix C · Public incidents with the same shape
 
@@ -284,9 +240,6 @@ the default, set the old one to `ReadOnly` and retire it when its last backup ex
 - Longhorn: [Node maintenance and Kubernetes upgrade guide](https://longhorn.io/docs/1.8.2/maintenance/maintenance/)
 - Cilium: [Kubernetes without kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/)
 - Google: [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)
-- Velero: [Backup reference, "Cannot support backup data immutability"](https://velero.io/docs/v1.19/backup-reference/), [File system backup](https://velero.io/docs/v1.19/file-system-backup/), [issue #8686](https://github.com/velero-io/velero/issues/8686)
-- SeaweedFS: [S3 Object Lock and Retention](https://github.com/seaweedfs/seaweedfs/wiki/S3-Object-Lock-and-Retention), [S3 API support](https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API)
-- MinIO: [community repository notice](https://github.com/minio/minio)
 
 ## Glossary
 

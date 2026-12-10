@@ -15,11 +15,23 @@ Un clúster Kubernetes baremetal compartido cedió dos de sus cinco servidores a
 
 - **Decisión:** reducir primero y actualizar después solo el control plane, con el almacenamiento en caliente. Así se hacen **2 drains en lugar de 17**. Los kubelets quedan tres versiones por detrás, que es el máximo que permite la política de desfase de versiones.
 - **Ensayo:** en un clúster desechable con la misma forma, `kubeadm` 1.32 **reinstaló kube-proxy** junto a Cilium. La solución es `--skip-phases=addon/kube-proxy`.
-- **Backups:** el destino de Velero es un dominio de fallo propio: hardware dedicado, un S3 mantenido (MinIO community se archivó en abril de 2026; alternativas como SeaweedFS o Garage) y una segunda copia inmutable fuera del sitio. El laboratorio mide el restore con Velero 1.19 y SeaweedFS.
+- **Backups:** dónde aterrizan las copias es otra auditoría, el caso 0002.
 - **Auditoría:** siete defectos corregidos antes de ejecutar. Entre ellos, el manifiesto oficial de Longhorn devolvía la StorageClass a 3 réplicas, se drenaba antes de evacuar las réplicas y el backup cubría 4 de los 7 namespaces con datos.
 
 Informe completo (en inglés): [docs/cases/0001-scale-in-and-cp-only-upgrade/README.md](docs/cases/0001-scale-in-and-cp-only-upgrade/README.md).
 Material de formación con diagramas: [guide.html](docs/cases/0001-scale-in-and-cp-only-upgrade/guide.html).
+
+## Caso 0002 · Backups de Kubernetes que se pueden restaurar: fuera de un MinIO sin mantenimiento y en su propio dominio de fallo
+
+Velero escribía cada semana en un único MinIO dentro de una VM, a partir de una lista de namespaces mantenida a mano, y nunca se había restaurado nada. Para separar lo que era de ese clúster de lo que era patrón, se puntuaron tres pilas con los mismos ocho criterios: el clúster de producción, las herramientas abiertas de Velero ([Kubernetes-Backup-Tool](https://github.com/teo-devops/Kubernetes-Backup-Tool) con [minIO-docker](https://github.com/teo-devops/minIO-docker)) y las copias de Proxmox Backup Server sobre SeaweedFS de [pve-platform-iac](https://github.com/teo-devops/pve-platform-iac).
+
+- **Patrón:** las pilas de Kubernetes fallan en casi todo y la de Proxmox cumple todo menos una cosa. No es la herramienta: la de Proxmox está escrita como un procedimiento de recuperación y las de Kubernetes, como una instalación.
+- **Decisión:** un único S3 mantenido (SeaweedFS) en hardware dedicado para todas las capas, una segunda copia fuera del sitio con object lock que las herramientas de backup no pueden escribir, cobertura de todos los namespaces por defecto, copia diaria y una prueba de restore cada mes.
+- **Ensayo:** Velero 1.19 sobre SeaweedFS 4.57: 64 MiB respaldados en 7 s y restaurados en 9 s, con el checksum verificado.
+- **Hallazgos:** ocho. Entre ellos, versiones del plugin y del chart que se desalinean, un erasure coding sobre cuatro carpetas de un solo disco y la contraseña por defecto del repositorio de Kopia.
+
+Informe completo (en inglés): [docs/cases/0002-backup-target-and-restore/README.md](docs/cases/0002-backup-target-and-restore/README.md).
+Material de formación con diagramas: [guide.html](docs/cases/0002-backup-target-and-restore/guide.html).
 
 ## Cómo usar el repositorio
 
