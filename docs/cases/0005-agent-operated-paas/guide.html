@@ -120,7 +120,9 @@ footer{font-size:14px;color:var(--muted)}
 <p>When the CLI recognises an agent it sets <code>CI=true</code>. A question becomes exit code <code>252</code> plus the flag that answers it.</p>
 <h3>3. Friction versus boundary</h3>
 <p>Friction is a gate the tool's instructions enforce. A boundary is one IAM or an account enforces on every API call, whether the agent behaves or not.</p>
-<h3>4. The hybrid loop</h3>
+<h3>4. The runtime model</h3>
+<p>Server code is Node.js only, runs as functions, is cut at 60 seconds, refuses WebSockets and stops after a quiet spell. A Go service with state in memory and minute-long event streams does not fit; the skill sends that shape to Lightsail.</p>
+<h3>5. The hybrid loop</h3>
 <p>The same Postgres, auth and migrations run locally in Docker or Finch and in the cloud. A network connector sends an environment's outbound traffic through your VPC to private or on-premises resources.</p>
 </div>
 <figure>
@@ -178,7 +180,7 @@ footer{font-size:14px;color:var(--muted)}
 <tr><td>A typo creates instead of failing</td><td><code>deploy --app my-ap</code> creates a new app and its IAM roles</td><td><span class="tag">High</span></td><td>Commit <code>amplify.jsonc</code>; no <code>--app</code>; budget alarm</td></tr>
 <tr><td>Some destructive commands never prompt</td><td>An environment goes public; a backend and its data are deleted</td><td><span class="tag">High</span></td><td>Sandbox only; name them in the agent's instructions</td></tr>
 <tr><td>Global installer writes into every tool</td><td>7 agents configured to set up 1</td><td>Medium</td><td>Install with <code>--agent</code>; inventory</td></tr>
-<tr><td>Runtime drift</td><td>Builds that pass in one shell fail in another</td><td>Low</td><td>Pin Node per project</td></tr>
+<tr><td>Runtime drift</td><td>Node 22 locally; the cloud always runs Node 24 and ignores <code>.nvmrc</code></td><td>Low</td><td>Develop on Node 24</td></tr>
 <tr><td>A private hop changes every outbound path</td><td>No NAT route: build, npm and backend URL break</td><td>Medium</td><td>Check NAT and 443 before connecting</td></tr>
 <tr><td>Cleanup reports success, leaves resources</td><td>Network interfaces stay and block security groups</td><td>Medium</td><td>Condition on <code>ec2:Vpc</code>; check after delete</td></tr>
 </tbody>

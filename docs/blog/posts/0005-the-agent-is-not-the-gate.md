@@ -69,8 +69,7 @@ just opened. It does not hold otherwise, and three details make that matter:
   automated backups and the app's users.
 - `deploy --app my-ap`, with a typo, creates a new app and its IAM roles without asking.
 
-None of this is a flaw in the skill. It is what any agent-operated CLI looks like: the tool waits for
-a flag, and the agent is the one holding the keyboard.
+None of this is a flaw in the skill: the tool waits for a flag, and the agent holds the keyboard.
 
 ## What the install itself showed
 
@@ -86,6 +85,24 @@ were worth writing down:
 The skill is 98 reference files. Reading the networking one before connecting a VPC paid off: with
 a connector attached, even npm and the app's own backend URL leave through your VPC, so a subnet
 without a NAT route breaks the build and the app at once.
+
+## Where it does not fit: one long-lived process with its state in memory
+
+The first thing I wanted to put on Amplify was a conformance test kit (TCK) we run for a
+data-sharing protocol. It does not fit, and the reasons are in the skill's own references
+(`getting-started.md`, `troubleshooting-runtime.md`):
+
+| What the TCK needs | What Amplify Gen 3 offers |
+|---|---|
+| A Go binary, built from a Dockerfile | Server code only as a Node.js HTTP server, through `adapter-nodejs`; no container image |
+| One process that keeps runs, a `did:web` identity and an issuer key in memory | Server code runs as functions; more than one instance can be up, and *"the instance stops after a quiet spell"* |
+| A Server-Sent Events stream that lasts as long as a run | Every request is cut at **60 seconds** (`502`); WebSockets are refused with `400` |
+| Steps that wait for a person, and timers between them | No cron and no background work: a timer runs only while an instance is up |
+
+Its manifest says there can never be two pods; Amplify is built for the opposite. The skill itself
+points elsewhere for this shape: Lightsail, for *"one always-on container at a flat monthly
+price"*. The same limits hit any MLOps service that streams long inference, holds a model in memory
+between requests, or runs a training loop: those stay on a container platform.
 
 ## Move the gates that matter to where the agent cannot reach
 
@@ -110,7 +127,9 @@ injected instruction can reach, at worst, a sandbox you can wipe.
 4. **Run `aws sts get-caller-identity` on the agent's shell** before the first prompt. If it shows
    production, stop.
 5. **Install agent tooling per agent**, and list what it wrote.
-6. **Write down what you have not measured yet.** I have not deployed; deploy time, cost and the IAM
+6. **Check the runtime model before the deploy model.** A 60-second request limit and no
+   persistent process rule out more services than any permission does.
+7. **Write down what you have not measured yet.** I have not deployed; deploy time, cost and the IAM
    actions of a deploy come with the first preview in the sandbox.
 
 Full case, written as an audit report: [Case 0005](../../cases/0005-agent-operated-paas/README.md).

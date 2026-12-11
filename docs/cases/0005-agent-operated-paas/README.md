@@ -27,6 +27,7 @@ For a team that tests cloud and hybrid architectures every week, this is useful:
 - **The decision:** keep every gate that protects production or data outside the agent. The agent's credentials reach one **sandbox account** with preview environments only; production lives in another account that only a **CI role** deploys, from reviewed merges ([ADR](decisions/0001-gates-outside-the-agent.md)).
 - **What was validated:** the install, on one Linux workstation on 11 December 2026: the CLI, the skill, the runtime. Every other claim comes from the AWS documentation or from the skill's own reference files, and the text says which.
 - **What the audit corrected:** 7 patterns ([section 7](#7-audit-findings)). The two most serious: the confirmation lives in the conversation, and a typo in `--app` creates a new app and its IAM roles without asking.
+- **Where it does not fit:** a stateful, always-on process. The first candidate, a Go test service that keeps its state in memory and streams events for minutes, is ruled out by the runtime model: Node.js-only server code, 60-second requests, no persistent instance ([section 4.4](#44-where-it-does-not-fit-a-long-lived-process-with-state-in-memory)).
 - **Residual risk, accepted and written down:** no deploy has been measured yet, so cost, deploy time and the exact IAM actions of the service are still unread; the sandbox account carries a budget alarm until they are.
 
 ---
@@ -76,7 +77,21 @@ The hybrid part is concrete: the **local stack** runs the same Postgres, auth an
 
 ![The hybrid loop: a local stack on Docker or Finch, Git with amplify.jsonc and migrations, an Amplify preview with managed Postgres, a network connector that sends all egress through a VPC, and a private resource in that VPC or on premises](diagrams/hybrid-loop.svg)
 
-### 4.4 What the industry does, and why
+### 4.4 Where it does not fit: a long-lived process with state in memory
+
+The first candidate to move was a conformance test kit (TCK) for a data-sharing protocol. It is rejected on the runtime model, before any question of permissions. Every limit below is read in the skill's references (`getting-started.md`, `troubleshooting-runtime.md`, `metrics.md`, `SKILL.md`):
+
+| What the TCK needs | What Amplify Gen 3 offers | Fits? |
+|---|---|---|
+| A Go binary built from a Dockerfile | Server code only as a Node.js HTTP server through `@aws-amplifygen3/adapter-nodejs` (Express, Fastify, Koa, Hono); no container image | No |
+| One process holding runs, a `did:web` identity and a sandbox issuer key in memory; its manifest says "there can never be two pods" | Server code runs as functions; each instance that is up is counted apart, and "the instance stops after a quiet spell" | No |
+| A Server-Sent Events stream per run, open as long as the run | Function timeout 60 seconds (`502`), Next.js middleware 10 seconds; WebSockets get `400` | No |
+| Guided steps that wait for a person, with timers | No cron or scheduled trigger; a timer runs only while an instance is up | No |
+| Request bodies over 6 MB | Empty `400` above 6 MB | Not needed |
+
+The skill itself sends this shape elsewhere: "**Use Lightsail instead** for … one always-on container at a flat monthly price". The same limits apply to MLOps services that stream long inference, keep a model loaded between requests or run background training: they stay on a container platform. Amplify is for the stateless front of those services.
+
+### 4.5 What the industry does, and why
 
 Keeping production in its own account and deploying it only from CI is the default of the [AWS multi-account guidance](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html), long before agents. What changes with an agent is who types the commands. A person with production credentials on a laptop is a risk that teams already manage by habit; an agent with the same credentials has no habit, only instructions. The cheapest response is the old one: the agent never holds production credentials.
 
@@ -107,7 +122,7 @@ The agent operates Amplify in a sandbox account, in preview environments, with t
 | 2 | A typo in an identifier creates a resource instead of failing | `deploy --app my-ap` creates a new app and its IAM roles without asking, and writes no `amplify.jsonc` (skill reference) | High | Commit `amplify.jsonc`; tell the agent not to pass `--app`; budget alarm and a weekly `app list` in the sandbox |
 | 3 | Some destructive commands do not prompt at all | `access-control disable` makes every deployment of an environment public; `app edit --backend remove --allow-destroy` deletes databases, backups and users, both without a question | High | Same as 1; review these two by name in the agent's instructions |
 | 4 | A global installer writes into every tool it detects | The skill landed in 3 directories for 7 agents, 6 of them not the one being set up | Medium | Install with `--agent`; list skill directories after every install |
-| 5 | Runtime requirements drift from the workstation's default | Node 22 by default, 24 required: a build that works on the agent's shell fails in another | Low | A per-project `.nvmrc` or `engines` field; never change the global default for one tool |
+| 5 | Runtime requirements drift from the workstation's default | Node 22 by default, 24 required; and Amplify's build and server code always run on Node.js 24, ignoring `.nvmrc` and `engines` (skill reference `troubleshooting-build.md`) | Low | Develop and test on Node 24; pin it per project on the workstation, knowing the cloud will not read the pin; never change the global default for one tool |
 | 6 | A private-network hop changes every outbound path | With a network connector attached, the build, npm and the app's own backend URL leave through the VPC; a subnet without a NAT route breaks all three (skill reference) | Medium | Check the NAT route and outbound 443 before `network connect` |
 | 7 | A cleanup can report success and leave resources behind | An operator role conditioned on `ec2:ManagedResourceOperator` lets `network delete` succeed while the network interfaces stay and block their security groups (skill reference) | Medium | Condition the delete on `ec2:Vpc`, as the reference says; check interfaces after a delete |
 
@@ -166,6 +181,9 @@ Checklist for your own platform:
 | Of those, commands with no prompt at all | 2 | AWS documentation and skill reference |
 | Exit code of a command waiting for confirmation in CI mode | `252` | skill reference `agent-workflows.md` |
 | Node.js required | 24 or later | AWS documentation |
+| Function timeout | 60 s (Next.js middleware 10 s) | skill reference `troubleshooting-runtime.md` |
+| Request body limit | 6 MB | skill reference `troubleshooting-runtime.md` |
+| Build time limit | 60 min on most accounts; 15 or 30 on some new ones | skill reference `troubleshooting-runtime.md` |
 | Skill size | 98 reference files, 972 KiB | measured |
 
 ## Appendix B · Further reading
@@ -177,6 +195,7 @@ Official documentation first:
 - [AWS service integrations](https://docs.aws.amazon.com/amplify/latest/userguide/integrations.html) · [Custom domains](https://docs.aws.amazon.com/amplify/latest/userguide/custom-domains.html) · [Deploy with GitHub Actions](https://docs.aws.amazon.com/amplify/latest/userguide/build-with-amplifygen3-github-actions.html) · [Monitor your app](https://docs.aws.amazon.com/amplify/latest/userguide/monitoring-overview.html)
 - [Installing the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) · [Amplify pricing](https://aws.amazon.com/amplify/pricing/)
 - [Organizing your AWS environment using multiple accounts](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html) · [Service control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html)
+- [Amazon Lightsail containers](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-container-services.html), where the skill sends one always-on container.
 - [Finch](https://runfinch.com/), the open-source container runtime the local backend can use instead of Docker · [Claude Code skills](https://code.claude.com/docs/en/skills)
 
 ## Glossary
