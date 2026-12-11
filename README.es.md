@@ -58,6 +58,18 @@ Ocho servidores idénticos: cinco forman un clúster Kubernetes compartido sobre
 Informe completo (en inglés): [docs/cases/0004-bare-metal-vs-proxmox/README.md](docs/cases/0004-bare-metal-vs-proxmox/README.md).
 Material de formación con diagramas: [guide.html](docs/cases/0004-bare-metal-vs-proxmox/guide.html).
 
+## Caso 0005 · Un agente de IA puede desplegar en la nube, pero las puertas que importan tienen que vivir fuera del agente
+
+AWS permite ahora que un agente de IA (Claude Code, Kiro CLI) despliegue aplicaciones web en AWS Amplify Gen 3: se instala la skill `aws-amplify`, se inicia sesión en la AWS CLI y se le pide «despliega mi app en Amplify y dame la URL de preview». El caso revisa el servicio antes del primer despliegue, desde su documentación, las referencias de la skill y una instalación medida en una estación de trabajo.
+
+- **Idea central:** la documentación pide confirmación para 10 operaciones (producción, borrar un backend con sus bases de datos), pero esa confirmación es una pregunta en el chat; la CLI solo espera `--yes`, que añade el propio agente, y dos de esas operaciones no preguntan nunca.
+- **Decisión:** producción en otra cuenta, desplegada solo por un rol de CI desde merges revisados; el agente solo entra en una cuenta sandbox con entornos de preview y alarma de presupuesto.
+- **Hallazgos:** siete, dos altos. Además: un error tipográfico en `--app` crea una app nueva con sus roles IAM; la skill se instala en todos los agentes detectados (3 directorios, 7 agentes); un conector de red manda todo el tráfico de salida por la VPC y sin ruta NAT rompe build y backend.
+- **Pendiente:** no hay despliegue todavía, así que faltan tiempos, coste y acciones IAM; se añadirán tras el primer preview.
+
+Informe completo (en inglés): [docs/cases/0005-agent-operated-paas/README.md](docs/cases/0005-agent-operated-paas/README.md).
+Material de formación con diagramas: [guide.html](docs/cases/0005-agent-operated-paas/guide.html).
+
 ## Cómo usar el repositorio
 
 ```bash
