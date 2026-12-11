@@ -27,7 +27,7 @@ For a team that tests cloud and hybrid architectures every week, this is useful:
 - **The decision:** keep every gate that protects production or data outside the agent. The agent's credentials reach one **sandbox account** with preview environments only; production lives in another account that only a **CI role** deploys, from reviewed merges ([ADR](decisions/0001-gates-outside-the-agent.md)).
 - **What was validated:** the install, on one Linux workstation on 11 December 2026: the CLI, the skill, the runtime. Every other claim comes from the AWS documentation or from the skill's own reference files, and the text says which.
 - **What the audit corrected:** 7 patterns ([section 7](#7-audit-findings)). The two most serious: the confirmation lives in the conversation, and a typo in `--app` creates a new app and its IAM roles without asking.
-- **Where it does not fit:** a stateful, always-on process. The first candidate, a Go test service that keeps its state in memory and streams events for minutes, is ruled out by the runtime model: Node.js-only server code, 60-second requests, no persistent instance ([section 4.4](#44-where-it-does-not-fit-a-long-lived-process-with-state-in-memory)).
+- **Where it does not fit:** a stateful, always-on service. A container that keeps its state in one process and streams progress for minutes is ruled out by the runtime model: Node.js-only server code, 60-second requests, no persistent instance ([section 4.4](#44-where-it-does-not-fit-a-long-lived-process-with-state-in-memory)).
 - **Residual risk, accepted and written down:** no deploy has been measured yet, so cost, deploy time and the exact IAM actions of the service are still unread; the sandbox account carries a budget alarm until they are.
 
 ---
@@ -79,15 +79,15 @@ The hybrid part is concrete: the **local stack** runs the same Postgres, auth an
 
 ### 4.4 Where it does not fit: a long-lived process with state in memory
 
-The first candidate to move was a conformance test kit (TCK) for a data-sharing protocol. It is rejected on the runtime model, before any question of permissions. Every limit below is read in the skill's references (`getting-started.md`, `troubleshooting-runtime.md`, `metrics.md`, `SKILL.md`):
+Not every implementation can be deployed on Amplify, or was designed for it. A common kind of backend makes the point: a long-running **stateful service** packaged as a container (a test runner, a job orchestrator, a model server). It keeps its sessions, keys and results in the memory of a single process, must never run as two copies, streams progress to the browser for as long as a job lasts, and waits between steps. A service of that shape is ruled out by the runtime model, before any question of permissions. Every limit below is read in the skill's references (`getting-started.md`, `troubleshooting-runtime.md`, `metrics.md`, `SKILL.md`):
 
-| What the TCK needs | What Amplify Gen 3 offers | Fits? |
+| What a stateful service needs | What Amplify Gen 3 offers | Fits? |
 |---|---|---|
-| A Go binary built from a Dockerfile | Server code only as a Node.js HTTP server through `@aws-amplifygen3/adapter-nodejs` (Express, Fastify, Koa, Hono); no container image | No |
-| One process holding runs, a `did:web` identity and a sandbox issuer key in memory; its manifest says "there can never be two pods" | Server code runs as functions; each instance that is up is counted apart, and "the instance stops after a quiet spell" | No |
-| A Server-Sent Events stream per run, open as long as the run | Function timeout 60 seconds (`502`), Next.js middleware 10 seconds; WebSockets get `400` | No |
-| Guided steps that wait for a person, with timers | No cron or scheduled trigger; a timer runs only while an instance is up | No |
-| Request bodies over 6 MB | Empty `400` above 6 MB | Not needed |
+| Any language, shipped as a container image | Server code only as a Node.js HTTP server through `@aws-amplifygen3/adapter-nodejs` (Express, Fastify, Koa, Hono); no container image | No |
+| One process holding its state in memory, never two copies | Server code runs as functions; each instance that is up is counted apart, and "the instance stops after a quiet spell" | No |
+| A Server-Sent Events stream open as long as a job | Function timeout 60 seconds (`502`), Next.js middleware 10 seconds; WebSockets get `400` | No |
+| Timers and waits between steps | No cron or scheduled trigger; a timer runs only while an instance is up | No |
+| Request bodies over 6 MB | Empty `400` above 6 MB | Depends on the service |
 
 The skill itself sends this shape elsewhere: "**Use Lightsail instead** for … one always-on container at a flat monthly price". The same limits apply to MLOps services that stream long inference, keep a model loaded between requests or run background training: they stay on a container platform. Amplify is for the stateless front of those services.
 
