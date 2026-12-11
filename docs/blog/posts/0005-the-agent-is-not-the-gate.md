@@ -88,21 +88,21 @@ without a NAT route breaks the build and the app at once.
 
 ## Where it does not fit: one long-lived process with its state in memory
 
-The first thing I wanted to put on Amplify was a conformance test kit (TCK) we run for a
-data-sharing protocol. It does not fit, and the reasons are in the skill's own references
-(`getting-started.md`, `troubleshooting-runtime.md`):
+Not every implementation is meant for Amplify. Take a long-running **stateful service** in a
+container: a test runner, a job orchestrator, a model server. It keeps its sessions, keys and results in the memory of one process, streams progress to the
+browser for as long as a job lasts, and waits between steps. Amplify cannot host it, and the reasons
+are in the skill's own references (`getting-started.md`, `troubleshooting-runtime.md`):
 
-| What the TCK needs | What Amplify Gen 3 offers |
+| What a stateful service needs | What Amplify Gen 3 offers |
 |---|---|
-| A Go binary, built from a Dockerfile | Server code only as a Node.js HTTP server, through `adapter-nodejs`; no container image |
-| One process that keeps runs, a `did:web` identity and an issuer key in memory | Server code runs as functions; more than one instance can be up, and *"the instance stops after a quiet spell"* |
-| A Server-Sent Events stream that lasts as long as a run | Every request is cut at **60 seconds** (`502`); WebSockets are refused with `400` |
-| Steps that wait for a person, and timers between them | No cron and no background work: a timer runs only while an instance is up |
+| Any language, shipped as a container image | Server code only as a Node.js HTTP server, through `adapter-nodejs`; no container image |
+| One process that keeps its state in memory | Server code runs as functions; more than one instance can be up, and *"the instance stops after a quiet spell"* |
+| A stream that stays open for minutes | Every request is cut at **60 seconds** (`502`); WebSockets are refused with `400` |
+| Timers and waits between steps | No cron and no background work: a timer runs only while an instance is up |
 
-Its manifest says there can never be two pods; Amplify is built for the opposite. The skill itself
+Such a service has to run as exactly one copy; Amplify is built for the opposite. The skill itself
 points elsewhere for this shape: Lightsail, for *"one always-on container at a flat monthly
-price"*. The same limits hit any MLOps service that streams long inference, holds a model in memory
-between requests, or runs a training loop: those stay on a container platform.
+price"*. Those services stay on a container platform; Amplify hosts their stateless front.
 
 ## Move the gates that matter to where the agent cannot reach
 

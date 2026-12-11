@@ -121,7 +121,7 @@ footer{font-size:14px;color:var(--muted)}
 <h3>3. Friction versus boundary</h3>
 <p>Friction is a gate the tool's instructions enforce. A boundary is one IAM or an account enforces on every API call, whether the agent behaves or not.</p>
 <h3>4. The runtime model</h3>
-<p>Server code is Node.js only, runs as functions, is cut at 60 seconds, refuses WebSockets and stops after a quiet spell. A Go service with state in memory and minute-long event streams does not fit; the skill sends that shape to Lightsail.</p>
+<p>Server code is Node.js only, runs as functions, is cut at 60 seconds, refuses WebSockets and stops after a quiet spell. A container that keeps its state in one process and streams for minutes does not fit; the skill sends that shape to Lightsail.</p>
 <h3>5. The hybrid loop</h3>
 <p>The same Postgres, auth and migrations run locally in Docker or Finch and in the cloud. A network connector sends an environment's outbound traffic through your VPC to private or on-premises resources.</p>
 </div>
