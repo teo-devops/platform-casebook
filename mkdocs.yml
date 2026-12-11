@@ -68,6 +68,9 @@ nav:
       - "0004 · Bare-metal Kubernetes versus Proxmox":
           - Report: cases/0004-bare-metal-vs-proxmox/README.md
           - "ADR 0001 · Split by who changes what": cases/0004-bare-metal-vs-proxmox/decisions/0001-split-by-who-changes-what.md
+      - "0005 · AI agents deploying to the cloud":
+          - Report: cases/0005-agent-operated-paas/README.md
+          - "ADR 0001 · Gates outside the agent": cases/0005-agent-operated-paas/decisions/0001-gates-outside-the-agent.md
   - Runbooks:
       - runbooks/README.md
       - Go / no-go for a maintenance window: runbooks/go-no-go-window.md

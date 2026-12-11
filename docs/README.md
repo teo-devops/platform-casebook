@@ -22,6 +22,7 @@
 | [0002](cases/0002-backup-target-and-restore/README.md) | Making Kubernetes backups restorable: off an unmaintained MinIO and onto their own failure domain | Velero, Kopia, MinIO, SeaweedFS, Proxmox Backup Server, 3-2-1, object lock, restore tests |
 | [0003](cases/0003-python-environments/README.md) | A notebook server that would not start, traced to the system interpreter and fixed with one environment per project | Python, PEP 668, uv, venv, conda, Jupyter kernels, lockfiles, data science, DataOps, MLOps |
 | [0004](cases/0004-bare-metal-vs-proxmox/README.md) | Same eight servers, two control models: reconciled Kubernetes for shared services, self-service VMs for projects | bare metal, Proxmox VE, Argo CD, GitOps, Terraform, Ansible, k3s, multi-tenancy, blast radius |
+| [0005](cases/0005-agent-operated-paas/README.md) | An AI agent can deploy to the cloud, but the gates that matter must live outside the agent | AWS Amplify Gen 3, AI agents, agent skills, IAM, multi-account, hybrid cloud, VPC |
 
 ## Also here
 

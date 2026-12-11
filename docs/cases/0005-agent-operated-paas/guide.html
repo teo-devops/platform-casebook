@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI agent can deploy to the cloud, but the gates that matter must live outside the agent</title>
+<meta name="description" content="An AI agent can deploy web apps to AWS Amplify Gen 3; this handout shows why its production and destroy gates belong in account boundaries, not in the chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a consulting handout, exact and calm
+   IDEA the agent asks; the account decides
+   PICTURE where the gates live, then the hybrid loop
+   COLOUR paper #f5f5f5, ink #2d3142, one terracotta accent for what is critical
+   TYPE Instrument Serif headings, Geist text, Geist Mono for versions and commands
+   LAYOUT finding first, route full width, then text beside its diagram; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#23263a);--bg2:light-dark(#ececec,#2f3348);--card:light-dark(#fff,#2a2e43);--ink:light-dark(#2d3142,#f2f2f2);--muted:light-dark(#4f5d75,#bfc0c0);--rule:light-dark(rgba(45,49,66,.14),rgba(245,245,245,.14));--acc:light-dark(#bf4520,#f08a59);--acct:light-dark(rgba(191,69,32,.09),rgba(240,138,89,.12));--link:light-dark(#2e5aa8,#7fa8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--bg2)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18.5px;max-width:64ch}
+.sub{color:var(--muted)}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 "Geist Mono",monospace}
+a{color:var(--link)}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:14.5px}
+nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
+nav a:hover{color:var(--acc)}
+nav a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+figure{margin:16px 0 8px}
+.dg{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:8px}
+.dg img{display:block;width:100%;height:auto}
+.dg.wide img{min-width:820px}
+.dg.mid img{min-width:480px}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:8px;max-width:75ch}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 18px}
+th{text-align:left;font-weight:600;font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid var(--acc);background:var(--acct);padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;max-width:78ch}
+.callout b{color:var(--acc)}
+.bars{display:grid;gap:10px;margin:12px 0}
+.bar{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:14.5px}
+.bar .tr{background:var(--bg2);border-radius:3px;height:22px}
+.alt .bar .tr{background:var(--card)}
+.bar .fl{height:100%;border-radius:3px;background:var(--muted)}
+.bar .fl.a{background:var(--acc)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:15.5px}
+.card p{font-size:15px;margin:0}
+ol.steps{padding-left:1.2em;max-width:78ch}
+ol.steps li{margin-bottom:8px}
+.tag{display:inline-block;font:500 12px "Geist Mono",monospace;border:1px solid var(--acc);color:var(--acc);border-radius:3px;padding:1px 6px;white-space:nowrap}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)": ";color:var(--muted);font-size:13px}.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>An AI agent can deploy to the cloud, but the gates that matter must live outside the agent</h1>
+<p class="lead" style="margin-top:16px"><b>A yes in the chat is friction, not a control.</b> AWS Amplify Gen 3 lets an AI coding agent create, deploy and delete apps and their databases. Whatever must never happen by mistake goes behind an account boundary the agent's credentials cannot cross.</p>
+<p class="sub">Training handout for case 0005 of <a href="https://github.com/teo-devops/platform-casebook">platform-casebook</a>. No prior knowledge of the platform is needed. Full audit report: <a href="./">case 0005</a>.</p>
+<figure>
+<div class="dg wide"><img src="diagrams/where-the-gates-live.svg" alt="Two layouts of the same tool: as documented, one set of credentials reaches preview and production and the gate is a yes in the chat; as decided, the agent reaches only a sandbox account and production is deployed by a CI role from reviewed merges."></div>
+<figcaption>Same tool, same agent. Look at the two accent boxes on the right: they are accounts, and the agent's arrow reaches only one of them.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav aria-label="Sections">
+<a href="#problem">Problem</a><a href="#concepts">Concepts</a><a href="#decision">Decision</a><a href="#rehearsal">Validation</a><a href="#findings">Audit findings</a><a href="#execution">Execution</a><a href="#method">Method</a><a href="#workshop">Workshop</a>
+</nav>
+
+<section class="band" id="problem">
+<div class="wrap grid2">
+<div>
+<h2>The problem: the agent holds the keys you give it</h2>
+<p><b>Speed is real.</b> One sentence to the agent ("deploy my app to Amplify and give me the preview URL") becomes <code>aws amplifygen3 create</code>, <code>deploy</code> and a shareable URL. For a team that tests cloud and hybrid architectures every week, that is the point.</p>
+<p><b>So is reach.</b> The same CLI deploys to production, deletes backends with their databases, backups and users, and opens environments to the public. The agent runs it with whatever credentials its shell holds.</p>
+<div class="callout"><b>The tension.</b> The documentation lists 10 operations that need your yes. The CLI waits for <code>--yes</code>; the agent adds it after you answer. Two of the ten never ask.</div>
+</div>
+<div>
+<table class="stack">
+<thead><tr><th>Measured on the workstation</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>AWS CLI</td><td><code>2.43.7</code>, installed without root</td></tr>
+<tr><td>Skill <code>aws-amplify</code></td><td>v3, 98 references, 972 KiB</td></tr>
+<tr><td>Where it was installed</td><td>3 directories, 7 agents</td></tr>
+<tr><td>Node.js</td><td>22.19 default; 24+ required</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="concepts">
+<div class="wrap grid2">
+<div>
+<h2>Concepts to master</h2>
+<h3>1. Agent skill</h3>
+<p>A folder of instructions the agent loads when a request matches it. It decides which command answers which request, and which ones need a yes.</p>
+<h3>2. CI mode and exit 252</h3>
+<p>When the CLI recognises an agent it sets <code>CI=true</code>. A question becomes exit code <code>252</code> plus the flag that answers it.</p>
+<h3>3. Friction versus boundary</h3>
+<p>Friction is a gate the tool's instructions enforce. A boundary is one IAM or an account enforces on every API call, whether the agent behaves or not.</p>
+<h3>4. The runtime model</h3>
+<p>Server code is Node.js only, runs as functions, is cut at 60 seconds, refuses WebSockets and stops after a quiet spell. A Go service with state in memory and minute-long event streams does not fit; the skill sends that shape to Lightsail.</p>
+<h3>5. The hybrid loop</h3>
+<p>The same Postgres, auth and migrations run locally in Docker or Finch and in the cloud. A network connector sends an environment's outbound traffic through your VPC to private or on-premises resources.</p>
+</div>
+<figure>
+<div class="dg mid"><img src="diagrams/hybrid-loop.svg" alt="The hybrid loop: a local stack on Docker or Finch, Git with amplify.jsonc and migrations, an Amplify preview with managed Postgres, a network connector that sends all egress through a VPC, and a private resource in that VPC or on premises."></div>
+<figcaption>The connector is the accent box: once attached, even npm and the app's own backend URL go out through your VPC.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="decision">
+<div class="wrap grid2">
+<div>
+<h2>The decision: two accounts, the agent in one</h2>
+<p>Options compared by what gets past the gate, not by how many steps they take.</p>
+<div class="callout"><b>What it costs.</b> Two accounts, a CI pipeline for production, and one merge per production change instead of one sentence.</div>
+</div>
+<div>
+<table class="stack">
+<thead><tr><th>Criterion</th><th>One account, gate in chat</th><th>Two accounts (chosen)</th></tr></thead>
+<tbody>
+<tr><td>Who stops a wrong production deploy</td><td>The agent, if it asks and reads the answer right</td><td>AWS: the agent's credentials cannot reach it</td></tr>
+<tr><td>Commands that never prompt</td><td>Run directly</td><td>Run only in the sandbox</td></tr>
+<tr><td>Injected instruction in a file</td><td>Can reach production</td><td>Can reach the sandbox</td></tr>
+<tr><td>Setup</td><td>None</td><td>Organizations, CI role, budget alarm</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="rehearsal">
+<div class="wrap">
+<h2>Validation before production</h2>
+<table class="stack">
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Does the AWS CLI include <code>amplifygen3</code>?</td><td>Yes, on 2.43.7 (measured)</td></tr>
+<tr><td>Does the skill install only for your agent?</td><td>No: every detected agent, 3 directories (measured)</td></tr>
+<tr><td>Does the default runtime meet the requirement?</td><td>No: Node 22 versus 24+ (measured)</td></tr>
+<tr><td>Does every dangerous operation prompt?</td><td>No: two never do (documentation)</td></tr>
+<tr><td>Can the agent reach production?</td><td>No, by design, once it signs in only to the sandbox</td></tr>
+</tbody>
+</table>
+<p class="sub">Limit: no deploy was run. Deploy time, cost and the IAM actions of a deploy come with the first one in the sandbox.</p>
+</div>
+</section>
+
+<section class="band" id="findings">
+<div class="wrap">
+<h2>Audit findings, as reusable patterns</h2>
+<table class="stack">
+<thead><tr><th>Pattern</th><th>What would have happened</th><th>Severity</th><th>Correction</th></tr></thead>
+<tbody>
+<tr><td>Confirmation lives in the conversation</td><td>A misread yes or an injected instruction deploys to production or deletes a backend</td><td><span class="tag">High</span></td><td>Production in another account</td></tr>
+<tr><td>A typo creates instead of failing</td><td><code>deploy --app my-ap</code> creates a new app and its IAM roles</td><td><span class="tag">High</span></td><td>Commit <code>amplify.jsonc</code>; no <code>--app</code>; budget alarm</td></tr>
+<tr><td>Some destructive commands never prompt</td><td>An environment goes public; a backend and its data are deleted</td><td><span class="tag">High</span></td><td>Sandbox only; name them in the agent's instructions</td></tr>
+<tr><td>Global installer writes into every tool</td><td>7 agents configured to set up 1</td><td>Medium</td><td>Install with <code>--agent</code>; inventory</td></tr>
+<tr><td>Runtime drift</td><td>Node 22 locally; the cloud always runs Node 24 and ignores <code>.nvmrc</code></td><td>Low</td><td>Develop on Node 24</td></tr>
+<tr><td>A private hop changes every outbound path</td><td>No NAT route: build, npm and backend URL break</td><td>Medium</td><td>Check NAT and 443 before connecting</td></tr>
+<tr><td>Cleanup reports success, leaves resources</td><td>Network interfaces stay and block security groups</td><td>Medium</td><td>Condition on <code>ec2:Vpc</code>; check after delete</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band alt" id="execution">
+<div class="wrap grid2">
+<div>
+<h2>Execution: what ran, what waits</h2>
+<p><b>Ran:</b> the CLI, the skill and Node 24, on one workstation, on 11 December 2026.</p>
+<p><b>Waits:</b> the sandbox account and its budget alarm; the person's <code>aws login</code> into that account only; the first preview deploy; a CI workflow in the production account.</p>
+<p><b>Abort:</b> if <code>aws sts get-caller-identity</code> on the agent's shell shows the production account, stop.</p>
+</div>
+<div>
+<pre>aws --version                 # aws-cli/2.43.7
+aws agent-toolkit add-skill \
+  --skill-name aws-amplify    # prefer --agent
+aws login                     # sandbox account only
+aws sts get-caller-identity
+# then, to the agent:
+# "Deploy my app to Amplify and
+#  give me the preview URL."</pre>
+</div>
+</div>
+</section>
+
+<section class="band" id="method">
+<div class="wrap grid2">
+<div>
+<h2>A method you can reuse</h2>
+<ol class="steps">
+<li>List what the agent can do, from the tool's reference.</li>
+<li>For each dangerous command, name what enforces its gate.</li>
+<li>Move gates that protect production or data to IAM or an account.</li>
+<li>Give the agent its own credentials, and nothing else on that shell.</li>
+<li>Install agent tooling per agent, and list what it wrote.</li>
+<li>Write down what is not measured, and the alarm that covers it.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:6px">Checklist for your own platform</h3>
+<ol class="steps">
+<li>The agent's credentials cannot reach production.</li>
+<li>Production deploys come only from CI.</li>
+<li>Non-prompting commands are named in the agent's instructions.</li>
+<li>Every account the agent reaches has a budget alarm.</li>
+<li>Identity-pinning config files are committed.</li>
+<li>Runtime versions are pinned per project.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="workshop">
+<div class="wrap grid2">
+<div>
+<h2>Running this as a 90-minute workshop</h2>
+<table>
+<thead><tr><th class="n">Min</th><th>Block</th></tr></thead>
+<tbody>
+<tr><td class="n">0–10</td><td>The promise: one sentence, one preview URL</td></tr>
+<tr><td class="n">10–30</td><td>Concepts: skills, CI mode, friction versus boundary</td></tr>
+<tr><td class="n">30–55</td><td>Exercise: list every command in your agent's reach and its gate</td></tr>
+<tr><td class="n">55–75</td><td>The seven findings, mapped to your own tools</td></tr>
+<tr><td class="n">75–90</td><td>Hybrid loop: what breaks when egress goes through a VPC</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h3 style="margin-top:6px">Questions for the room</h3>
+<ol class="steps">
+<li>Which credentials does the agent on your laptop hold right now?</li>
+<li>Which of your gates would hold if the agent ignored its instructions?</li>
+<li>What would a typo in an app name create in your account?</li>
+<li>Where would you put the first deny, and how would you test it?</li>
+</ol>
+<p class="sub" style="font-size:14px">Figures are from a real install, anonymised. Names, addresses and organisations are replaced.</p>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">Mateo Gil · <a href="https://github.com/teo-devops/platform-casebook">platform-casebook</a> · text CC BY 4.0, code Apache-2.0.</div>
+</footer>
+</body>
+</html>

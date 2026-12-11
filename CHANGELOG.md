@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-12-11
+
+- Case 0005: AI agents deploying to the cloud. AWS Amplify Gen 3 operated through the
+  `aws-amplify` agent skill, reviewed before the first deploy; seven findings; production and
+  destroy gates moved from the agent's chat to an account boundary (report, ADR, training
+  handout, two diagrams).
+- Blog: "The agent is not the gate" (part 5, case 0005).
+
 ## 0.6.0 — 2026-12-10
 
 - Case 0004: bare-metal Kubernetes versus Proxmox. Eight identical servers split between a
