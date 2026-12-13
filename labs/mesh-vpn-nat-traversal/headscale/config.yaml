@@ -1,0 +1,66 @@
+# Headscale v0.29.8 for lab 00. Based on that version's config-example.yaml;
+# only what the lab changes is written here, every other key keeps its default.
+server_url: https://headscale.lab
+listen_addr: 0.0.0.0:443
+metrics_listen_addr: 127.0.0.1:9090
+grpc_listen_addr: 127.0.0.1:50443
+grpc_allow_insecure: false
+
+# Self-signed for the lab: `make certs` creates the CA the clients trust.
+tls_cert_path: /certs/headscale.crt
+tls_key_path: /certs/headscale.key
+
+noise:
+  private_key_path: /var/lib/headscale/noise_private.key
+
+prefixes:
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+  allocation: sequential
+
+derp:
+  # One relay and one STUN server, both here. No public DERP map: the lab must
+  # show what happens when this is the only relay there is.
+  server:
+    enabled: true
+    region_id: 999
+    region_code: lab
+    region_name: Lab embedded DERP
+    verify_clients: true
+    stun_listen_addr: 0.0.0.0:3478
+    private_key_path: /var/lib/headscale/derp_server_private.key
+    automatically_add_embedded_derp_region: true
+    ipv4: 172.30.0.10
+  urls: []
+  paths: []
+  auto_update_enabled: false
+
+disable_check_updates: true
+
+database:
+  type: sqlite
+  sqlite:
+    path: /var/lib/headscale/db.sqlite
+    write_ahead_log: true
+
+log:
+  level: info
+  format: text
+
+# No policy file: every node may reach every node. Policy is phase 1.
+policy:
+  mode: file
+  path: ""
+
+dns:
+  magic_dns: true
+  base_domain: lab.test
+  override_local_dns: false
+  nameservers:
+    global: []
+
+unix_socket: /var/run/headscale/headscale.sock
+unix_socket_permission: "0770"
+
+logtail:
+  enabled: false

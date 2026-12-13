@@ -71,6 +71,9 @@ nav:
       - "0005 · AI agents deploying to the cloud":
           - Report: cases/0005-agent-operated-paas/README.md
           - "ADR 0001 · Gates outside the agent": cases/0005-agent-operated-paas/decisions/0001-gates-outside-the-agent.md
+      - "0006 · When a mesh VPN goes direct":
+          - Report: cases/0006-nat-traversal-lab/README.md
+          - "ADR 0001 · Mesh VPN, router input closed": cases/0006-nat-traversal-lab/decisions/0001-operator-access-mesh-vpn.md
   - Runbooks:
       - runbooks/README.md
       - Go / no-go for a maintenance window: runbooks/go-no-go-window.md
@@ -83,6 +86,7 @@ nav:
       - labs/README.md
       - kubeadm control-plane-only upgrade: labs/kubeadm-cp-only-upgrade.md
       - Velero on SeaweedFS, measured restore: labs/velero-seaweedfs-restore.md
+      - Mesh VPN NAT traversal, measured in containers: labs/mesh-vpn-nat-traversal.md
   - Blog:
       - blog/index.md
   - Templates:

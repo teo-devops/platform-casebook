@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="lab-topology-title lab-topology-desc">
+<title id="lab-topology-title">The lab: two nodes behind two NAT routers</title>
+<desc id="lab-topology-desc">Two Tailscale nodes, each behind its own NAT router, reach each other either directly between the routers or through a relay that sits 20 ms away; a coordination server tells each node how to reach the other.</desc>
+<style>
+text{font-family:Geist,"Inter","Segoe UI",system-ui,sans-serif;fill:#2d3142}
+.m{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;fill:#5a6580}
+.t{font-size:13px;font-weight:600}.s{font-size:12px;fill:#4f5d75}
+.lbl{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;fill:#4f5d75;letter-spacing:.02em}
+.bg{fill:#f5f5f5}.box{fill:#fff;stroke:#2d3142;stroke-opacity:.55;stroke-width:1.2}
+.box2{fill:#ececec;stroke:rgba(45,49,66,.14)}.fo{fill:rgba(191,69,32,.09);stroke:#bf4520;stroke-width:1.6}
+.ln{stroke:#4f5d75;stroke-width:1.4;fill:none}.la{stroke:#bf4520;stroke-width:2;fill:none}
+.rule{stroke:rgba(45,49,66,.16)}.mask{fill:#fff}.acc{fill:#bf4520}.at{fill:#bf4520}
+.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}
+.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
+@media (prefers-color-scheme: dark){
+text{fill:#f2f2f2}.m{fill:#9aa3b8}.s,.lbl{fill:#bfc0c0}.bg{fill:#23263a}
+.box{fill:#2a2e43;stroke:#f2f2f2;stroke-opacity:.5}.box2{fill:#2f3348;stroke:rgba(245,245,245,.14)}
+.fo{fill:rgba(240,138,89,.12);stroke:#f08a59}.la{stroke:#f08a59}.acc,.at{fill:#f08a59}
+.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}
+.rule{stroke:rgba(245,245,245,.16)}}
+</style>
+<defs><marker id="lab-topology-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mut"/></marker>
+<marker id="lab-topology-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>
+<rect width="960" height="330" class="bg"/>
+<rect x="20" y="40" width="280" height="250" rx="8" class="box2"/><rect x="32" y="32" width="47" height="16" class="mask"/><text x="38" y="44" class="lbl">LAN A</text><rect x="320" y="40" width="320" height="250" rx="8" class="box2"/><rect x="332" y="32" width="96" height="16" class="mask"/><text x="338" y="44" class="lbl">THE INTERNET</text><rect x="660" y="40" width="280" height="250" rx="8" class="box2"/><rect x="672" y="32" width="47" height="16" class="mask"/><text x="678" y="44" class="lbl">LAN B</text><line x1="136" y1="216" x2="178" y2="216" class="ln" marker-end="url(#lab-topology-ah)"/><line x1="822" y1="216" x2="780" y2="216" class="ln" marker-end="url(#lab-topology-ah)"/><path d="M230,176 V112 Q230,104 238,104 H398" class="ln" stroke-dasharray="5 4" marker-end="url(#lab-topology-ah)"/><path d="M728,176 V112 Q728,104 720,104 H562" class="ln" stroke-dasharray="5 4" marker-end="url(#lab-topology-ah)"/><rect x="236" y="147" width="108" height="18" class="mask"/><text x="240" y="160" class="lbl">RELAY · +20 ms</text><line x1="282" y1="232" x2="676" y2="232" class="la" marker-end="url(#lab-topology-aa)"/><rect x="368" y="237" width="231" height="18" class="mask"/><text x="372" y="250" class="lbl at">DIRECT · IF BOTH NATS LET IT IN</text><rect x="40" y="176" width="96" height="80" rx="6" class="box"/><text x="88.0" y="198" text-anchor="middle" class="t">client-a</text><text x="88.0" y="216" text-anchor="middle" class="m">tailscaled</text><rect x="180" y="176" width="100" height="80" rx="6" class="box"/><text x="230.0" y="198" text-anchor="middle" class="t">nat-a</text><text x="230.0" y="216" text-anchor="middle" class="m">iptables</text><text x="230.0" y="234" text-anchor="middle" class="m">easy·hard·fwd</text><rect x="400" y="64" width="160" height="80" rx="6" class="box"/><text x="480.0" y="86" text-anchor="middle" class="t">Coordination</text><text x="480.0" y="104" text-anchor="middle" class="m">Headscale</text><text x="480.0" y="122" text-anchor="middle" class="m">+ DERP + STUN</text><rect x="678" y="176" width="100" height="80" rx="6" class="box"/><text x="728.0" y="198" text-anchor="middle" class="t">nat-b</text><text x="728.0" y="216" text-anchor="middle" class="m">iptables</text><text x="728.0" y="234" text-anchor="middle" class="m">easy·hard·fwd</text><rect x="824" y="176" width="96" height="80" rx="6" class="box"/><text x="872.0" y="198" text-anchor="middle" class="t">client-b</text><text x="872.0" y="216" text-anchor="middle" class="m">tailscaled</text><text x="20" y="318" class="s">Every packet is WireGuard-encrypted end to end; the relay forwards it without being able to read it. The only question is which way it goes.</text>
+</svg>
