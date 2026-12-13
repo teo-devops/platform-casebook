@@ -70,6 +70,18 @@ AWS permite ahora que un agente de IA (Claude Code, Kiro CLI) despliegue aplicac
 Informe completo (en inglés): [docs/cases/0005-agent-operated-paas/README.md](docs/cases/0005-agent-operated-paas/README.md).
 Material de formación con diagramas: [guide.html](docs/cases/0005-agent-operated-paas/guide.html).
 
+## Caso 0006 · Cuándo va directa una VPN mallada: una regla del router convirtió un camino directo en uno por relé
+
+Antes de pasar el acceso de administración del homelab a una VPN mallada (Tailscale), se midió cuándo el tráfico va directo entre dispositivos y cuándo por el relé: dos nodos reales de Tailscale, cada uno detrás de su router Linux con NAT, y un servidor de coordinación propio (Headscale), todo en contenedores, en nueve escenarios de red.
+
+- **Idea central:** con dos NAT «fáciles», lo que decidió fue el propio router: si acepta los paquetes no pedidos dirigidos a él, una sonda temprana del otro lado reserva en conntrack justo el puerto que el nodo necesita, y los nodos se quedan en el relé (0 de 3); si los descarta, van directos en 4–5 s (3 de 3).
+- **Medido:** directo en 3 de 9 escenarios; el relé cuesta 41 ms frente a menos de 1 ms directo; un NAT «difícil» basta para quedarse en el relé; un puerto UDP redirigido en un lado lo arregla (13 de 13), con una salvedad tras un cambio de red (5 de 13).
+- **Decisión:** VPN mallada para administrar; cada router descarta la entrada no pedida desde internet, comprobado; un puerto UDP redirigido al nodo de casa solo si las redes reales lo piden.
+- **Laboratorio:** se ejecuta con un comando, sin cuenta de Tailscale ni nada instalado en el equipo.
+
+Informe completo (en inglés): [docs/cases/0006-nat-traversal-lab/README.md](docs/cases/0006-nat-traversal-lab/README.md).
+Material de formación con diagramas: [guide.html](docs/cases/0006-nat-traversal-lab/guide.html).
+
 ## Cómo usar el repositorio
 
 ```bash

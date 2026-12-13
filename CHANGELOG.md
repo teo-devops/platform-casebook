@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 — 2026-12-13
+
+- Case 0006: when a mesh VPN goes direct. Two Tailscale nodes behind Linux NAT routers and a
+  Headscale coordination server, nine network scenarios measured in containers; a router that
+  accepts unsolicited input kept two easy NATs on the relay (0 of 3 against 3 of 3); five
+  findings (report, ADR, training handout, three diagrams).
+- Lab: mesh VPN NAT traversal, measured in containers (`labs/mesh-vpn-nat-traversal`).
+- Blog: "The router decided, not the NAT" (part 6) and "Measure the path, not the
+  reachability" (part 7), case 0006.
+
 ## 0.7.0 — 2026-12-11
 
 - Case 0005: AI agents deploying to the cloud. AWS Amplify Gen 3 operated through the
