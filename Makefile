@@ -3,7 +3,7 @@ UVX ?= uvx
 MKDOCS = $(UVX) --with mkdocs-material==9.6.14 mkdocs==1.6.1
 KIT = skills/casebook-post/scripts
 
-.PHONY: help check lint forbidden mermaid shell structure diagrams new-case new-post serve build lab-run lab-backup lab-mesh
+.PHONY: help check lint forbidden mermaid shell structure diagrams new-case new-post serve build lab-run lab-backup lab-mesh lab-policy
 
 help: ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -48,3 +48,6 @@ lab-backup: ## run the Velero + SeaweedFS restore lab end to end
 
 lab-mesh: ## run the mesh VPN NAT traversal lab end to end
 	$(MAKE) -C labs/mesh-vpn-nat-traversal all
+
+lab-policy: ## run the tailnet policy lab end to end, with the exercise
+	$(MAKE) -C labs/tailnet-policy-as-code all exercise

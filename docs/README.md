@@ -24,6 +24,7 @@
 | [0004](cases/0004-bare-metal-vs-proxmox/README.md) | Same eight servers, two control models: reconciled Kubernetes for shared services, self-service VMs for projects | bare metal, Proxmox VE, Argo CD, GitOps, Terraform, Ansible, k3s, multi-tenancy, blast radius |
 | [0005](cases/0005-agent-operated-paas/README.md) | An AI agent can deploy to the cloud, but the gates that matter must live outside the agent | AWS Amplify Gen 3, AI agents, agent skills, IAM, multi-account, hybrid cloud, VPC |
 | [0006](cases/0006-nat-traversal-lab/README.md) | Measuring when a mesh VPN goes direct: one firewall rule on the router turned a direct path into a relayed one | Tailscale, Headscale, WireGuard, NAT traversal, DERP, STUN, iptables, conntrack, homelab |
+| [0007](cases/0007-tailnet-policy-as-code/README.md) | A tailnet policy that proves its own boundaries: 37 tests, run on real nodes before anything is applied | Tailscale, Headscale, tailnet policy, grants, tags, GitOps, CI, homelab |
 
 ## Also here
 

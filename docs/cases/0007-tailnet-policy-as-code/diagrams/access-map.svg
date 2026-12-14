@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 524" role="img" aria-labelledby="access-map-title access-map-desc">
+<title id="access-map-title">Who reaches what in the tailnet</title>
+<desc id="access-map-desc">Only the operator has grants towards servers, each with its ports; no server has a grant towards another. The public cloud VM is reachable over SSH and reaches nothing; lab nodes only reach each other.</desc>
+<style>
+text{font-family:Geist,"Inter","Segoe UI",system-ui,sans-serif;fill:#2d3142}
+.m{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;fill:#5a6580}
+.t{font-size:13px;font-weight:600}.s{font-size:12px;fill:#4f5d75}
+.lbl{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;fill:#4f5d75;letter-spacing:.02em}
+.bg{fill:#f5f5f5}.box{fill:#fff;stroke:#2d3142;stroke-opacity:.55;stroke-width:1.2}
+.box2{fill:#ececec;stroke:rgba(45,49,66,.14)}.fo{fill:rgba(191,69,32,.09);stroke:#bf4520;stroke-width:1.6}
+.ln{stroke:#4f5d75;stroke-width:1.4;fill:none}.la{stroke:#bf4520;stroke-width:2;fill:none}
+.rule{stroke:rgba(45,49,66,.16)}.mask{fill:#fff}.acc{fill:#bf4520}.at{fill:#bf4520}
+.ink{fill:#2d3142}.inkl{stroke:#2d3142;stroke-width:2.4;fill:none}.mut{fill:#8a94a8}
+.gone{fill:none;stroke:#8a94a8;stroke-dasharray:4 3;stroke-width:1.2}
+@media (prefers-color-scheme: dark){
+text{fill:#f2f2f2}.m{fill:#9aa3b8}.s,.lbl{fill:#bfc0c0}.bg{fill:#23263a}
+.box{fill:#2a2e43;stroke:#f2f2f2;stroke-opacity:.5}.box2{fill:#2f3348;stroke:rgba(245,245,245,.14)}
+.fo{fill:rgba(240,138,89,.12);stroke:#f08a59}.la{stroke:#f08a59}.acc,.at{fill:#f08a59}
+.ln{stroke:#bfc0c0}.ink{fill:#f2f2f2}.inkl{stroke:#f2f2f2}.mut{fill:#9aa3b8}.mask{fill:#2a2e43}
+.rule{stroke:rgba(245,245,245,.16)}}
+</style>
+<defs><marker id="access-map-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mut"/></marker>
+<marker id="access-map-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>
+<rect width="960" height="524" class="bg"/>
+<rect x="320" y="40" width="620" height="440" rx="8" class="box2"/><rect x="332" y="32" width="271" height="16" class="mask"/><text x="338" y="44" class="lbl">SERVERS: NO GRANT FROM ONE TO ANOTHER</text><rect x="30" y="210" width="170" height="88" rx="6" class="box"/><text x="115.0" y="232" text-anchor="middle" class="t">Operator</text><text x="115.0" y="250" text-anchor="middle" class="m">group:admins</text><text x="115.0" y="268" text-anchor="middle" class="m">+ own devices</text><path d="M200,254 C260,254 270,90 340,90" class="ln" marker-end="url(#access-map-ah)"/><rect x="344" y="68" width="200" height="44" rx="6" class="box"/><text x="360" y="95" class="t">tag:hypervisor</text><text x="560" y="95" class="m">22 · 8006 · icmp</text><path d="M200,254 C260,254 270,150 340,150" class="ln" marker-end="url(#access-map-ah)"/><rect x="344" y="128" width="200" height="44" rx="6" class="box"/><text x="360" y="155" class="t">tag:router</text><text x="560" y="155" class="m">22 · icmp</text><path d="M200,254 C260,254 270,210 340,210" class="ln" marker-end="url(#access-map-ah)"/><rect x="344" y="188" width="200" height="44" rx="6" class="box"/><text x="360" y="215" class="t">tag:docker</text><text x="560" y="215" class="m">443</text><path d="M200,254 C260,254 270,270 340,270" class="ln" marker-end="url(#access-map-ah)"/><rect x="344" y="248" width="200" height="44" rx="6" class="box"/><text x="360" y="275" class="t">tag:k8s</text><text x="560" y="275" class="m">443</text><path d="M200,254 C260,254 270,330 340,330" class="ln" marker-end="url(#access-map-ah)"/><rect x="344" y="308" width="200" height="44" rx="6" class="box"/><text x="360" y="335" class="t">tag:k8s-operator</text><text x="560" y="335" class="m">443</text><path d="M200,254 C260,254 270,390 340,390" class="ln" marker-end="url(#access-map-ah)"/><rect x="344" y="368" width="200" height="44" rx="6" class="box"/><text x="360" y="395" class="t">tag:lab</text><text x="560" y="395" class="m">all · and lab ↔ lab</text><path d="M200,254 C260,254 270,450 340,450" class="la" marker-end="url(#access-map-aa)"/><rect x="344" y="428" width="200" height="44" rx="6" class="fo"/><text x="360" y="455" class="t">tag:cloud</text><text x="560" y="455" class="m at">22 · icmp, and it reaches nothing</text><text x="20" y="508" class="s">Grants only add access. The boundaries ("the cloud VM never reaches home") cannot be written as rules: they are tests.</text>
+</svg>

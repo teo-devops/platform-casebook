@@ -1,0 +1,116 @@
+# Tailnet policy as code: the policy, enforced by real nodes.
+#
+# Headscale loads policy.hujson (rendered by scripts/policy.py:
+# group:admins becomes the Headscale user "admin", the "tests" section is left out)
+# and one real tailscaled per tag joins the tailnet. scripts/probe.sh then tries
+# every case of the policy's "tests" block from the source node to the
+# destination node and compares what happens with what the test expects.
+#
+# One flat network: this lab is about the policy, not about NAT.
+# Run it with `make` (see README.md).
+name: tailnet-policy-lab
+
+x-node: &node
+  image: tailscale/tailscale:v1.106.5
+  cap_add: [NET_ADMIN, NET_RAW]
+  devices: ["/dev/net/tun:/dev/net/tun"]
+  extra_hosts: ["headscale.lab:172.31.0.10"]
+  volumes:
+    - ./certs/ca.crt:/certs/ca.crt:ro
+  # Every node listens on every port the tests use, so an allowed connection
+  # succeeds and a denied one is what the packet filter drops.
+  entrypoint:
+    - /bin/sh
+    - -c
+    - |
+      for p in 22 443 3128 6443 8006 8080; do nc -lk -p "$$p" -e /bin/true & done
+      exec /usr/local/bin/containerboot
+  environment: &node-env
+    SSL_CERT_FILE: /certs/ca.crt
+    TS_EXTRA_ARGS: --login-server=https://headscale.lab
+    TS_USERSPACE: "false"
+    TS_STATE_DIR: /var/lib/tailscale
+    TS_AUTH_ONCE: "true"
+  depends_on: [headscale]
+  networks: [tailnet-lab]
+
+services:
+  headscale:
+    image: headscale/headscale:v0.29.8
+    command: ["serve"]
+    volumes:
+      - ./headscale/config.yaml:/etc/headscale/config.yaml:ro
+      - ./work/policy.json:/etc/headscale/policy.json:ro
+      - ./certs:/certs:ro
+    networks:
+      tailnet-lab: {ipv4_address: 172.31.0.10}
+
+  # group:admins: a personal (untagged) device of the user "admin".
+  admin:
+    <<: *node
+    hostname: admin
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: admin
+      TS_AUTHKEY: "${KEY_ADMIN:-}"
+  cloud:
+    <<: *node
+    hostname: cloud
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: cloud
+      TS_AUTHKEY: "${KEY_CLOUD:-}"
+  hypervisor:
+    <<: *node
+    hostname: hypervisor
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: hypervisor
+      TS_AUTHKEY: "${KEY_HYPERVISOR:-}"
+  router:
+    <<: *node
+    hostname: router
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: router
+      TS_AUTHKEY: "${KEY_ROUTER:-}"
+  k8s:
+    <<: *node
+    hostname: k8s
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: k8s
+      TS_AUTHKEY: "${KEY_K8S:-}"
+  k8s-operator:
+    <<: *node
+    hostname: k8s-operator
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: k8s-operator
+      TS_AUTHKEY: "${KEY_K8S_OPERATOR:-}"
+  docker:
+    <<: *node
+    hostname: docker
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: docker
+      TS_AUTHKEY: "${KEY_DOCKER:-}"
+  # Two lab nodes: tag:lab → tag:lab needs a second node with the same tag.
+  lab:
+    <<: *node
+    hostname: lab
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: lab
+      TS_AUTHKEY: "${KEY_LAB:-}"
+  lab2:
+    <<: *node
+    hostname: lab2
+    environment:
+      <<: *node-env
+      TS_HOSTNAME: lab2
+      TS_AUTHKEY: "${KEY_LAB:-}"
+
+networks:
+  tailnet-lab:
+    ipam: {config: [{subnet: 172.31.0.0/24}]}

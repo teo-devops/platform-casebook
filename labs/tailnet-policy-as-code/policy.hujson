@@ -1,0 +1,124 @@
+// Tailnet policy for a small platform: an operator, hypervisors, a subnet router,
+// container hosts, a Kubernetes cluster, a public cloud VM and a lab.
+//
+// Rules:
+//   1. Deny by default. Every access is a grant with a comment saying why it exists.
+//   2. Servers carry tags, never a person's user.
+//   3. Every grant that opens something, and every boundary that must stay closed,
+//      has a test.
+//   4. Before applying: `make check` locally; CI repeats the test with the vendor.
+{
+	"groups": {
+		// The operator's login as the coordination server shows it.
+		"group:admins": ["admin@example.com"],
+	},
+
+	// Who may put each tag on a node. Only admins, except tag:k8s, which the
+	// Kubernetes operator also puts on the proxies it creates.
+	"tagOwners": {
+		"tag:hypervisor":   ["group:admins"],
+		"tag:router":       ["group:admins"],
+		"tag:k8s-operator": ["group:admins"],
+		"tag:k8s":          ["group:admins", "tag:k8s-operator"],
+		"tag:docker":       ["group:admins"],
+		"tag:cloud":        ["group:admins"],
+		"tag:lab":          ["group:admins"],
+	},
+
+	// Without this empty section the vendor applies its default "allow all"
+	// policy. Grants only add access; nothing here uses the old acls syntax.
+	"acls": [],
+
+	"grants": [
+		// The operator's own devices, between themselves. autogroup:self excludes tagged nodes.
+		{
+			"src": ["group:admins"],
+			"dst": ["autogroup:self"],
+			"ip":  ["*"],
+		},
+		// SSH to the public cloud VM. Its service port is never reachable over the tailnet.
+		{
+			"src": ["group:admins"],
+			"dst": ["tag:cloud"],
+			"ip":  ["tcp:22", "icmp:*"],
+		},
+		// Hypervisor administration: SSH and the web UI.
+		{
+			"src": ["group:admins"],
+			"dst": ["tag:hypervisor"],
+			"ip":  ["tcp:22", "tcp:8006", "icmp:*"],
+		},
+		// Maintenance of the subnet router.
+		{
+			"src": ["group:admins"],
+			"dst": ["tag:router"],
+			"ip":  ["tcp:22", "icmp:*"],
+		},
+		// Container services published over HTTPS inside the tailnet.
+		{
+			"src": ["group:admins"],
+			"dst": ["tag:docker"],
+			"ip":  ["tcp:443"],
+		},
+		// Kubernetes Services exposed by the operator, and kubectl through its API proxy.
+		{
+			"src": ["group:admins"],
+			"dst": ["tag:k8s", "tag:k8s-operator"],
+			"ip":  ["tcp:443"],
+		},
+		// Exercises: the operator reaches everything tagged lab...
+		{
+			"src": ["group:admins"],
+			"dst": ["tag:lab"],
+			"ip":  ["*"],
+		},
+		// ...and lab nodes only talk to each other. No grant has tag:lab as source towards anything else.
+		{
+			"src": ["tag:lab"],
+			"dst": ["tag:lab"],
+			"ip":  ["*"],
+		},
+	],
+
+	// The vendor rejects the policy if any of these fails. They cover what is
+	// opened and, above all, the boundaries that must never open.
+	"tests": [
+		{
+			"src":    "group:admins",
+			"accept": ["tag:cloud:22", "tag:hypervisor:22", "tag:hypervisor:8006", "tag:router:22",
+			           "tag:docker:443", "tag:k8s:443", "tag:k8s-operator:443", "tag:lab:22"],
+			"deny":   ["tag:cloud:8080", "tag:hypervisor:3128", "tag:docker:22", "tag:k8s:6443"],
+		},
+		{
+			"src":    "group:admins",
+			"proto":  "icmp",
+			"accept": ["tag:cloud:0", "tag:hypervisor:0"],
+		},
+		// The cloud VM faces the internet: if it is compromised, the tailnet gives it no way home.
+		{
+			"src":  "tag:cloud",
+			"deny": ["tag:hypervisor:22", "tag:hypervisor:8006", "tag:router:22", "tag:k8s:443",
+			         "tag:docker:443", "tag:lab:22"],
+		},
+		// The lab is isolated.
+		{
+			"src":    "tag:lab",
+			"accept": ["tag:lab:22", "tag:lab:8080"],
+			"deny":   ["tag:cloud:22", "tag:hypervisor:22", "tag:hypervisor:8006", "tag:router:22",
+			           "tag:k8s:443", "tag:docker:443"],
+		},
+		// No server administers another: only the operator reaches the hypervisors.
+		{
+			"src":  "tag:k8s",
+			"deny": ["tag:hypervisor:22", "tag:hypervisor:8006", "tag:cloud:22", "tag:router:22"],
+		},
+		{
+			"src":  "tag:docker",
+			"deny": ["tag:hypervisor:22", "tag:hypervisor:8006", "tag:cloud:22"],
+		},
+		{
+			"src":  "tag:router",
+			"deny": ["tag:hypervisor:8006", "tag:cloud:22"],
+		},
+	],
+}

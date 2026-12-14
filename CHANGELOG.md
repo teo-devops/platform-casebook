@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 — 2026-12-14
+
+- Case 0007: a tailnet policy that proves its own boundaries. Deny by default, 8 grants, 7 tags
+  and 37 tests in Git, checked locally, by the vendor's GitOps action and with real traffic
+  between 9 nodes; one widened grant caught by both checks on the same 2 cases; six findings
+  (report, ADR, training handout, three diagrams).
+- Lab: tailnet policy as code, enforced by real nodes (`labs/tailnet-policy-as-code`).
+- Blog: "A boundary is a test, not a rule" (part 8) and "The harness said 1/1" (part 9), case 0007.
+
 ## 0.8.0 — 2026-12-13
 
 - Case 0006: when a mesh VPN goes direct. Two Tailscale nodes behind Linux NAT routers and a

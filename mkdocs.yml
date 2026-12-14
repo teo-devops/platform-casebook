@@ -74,6 +74,9 @@ nav:
       - "0006 · When a mesh VPN goes direct":
           - Report: cases/0006-nat-traversal-lab/README.md
           - "ADR 0001 · Mesh VPN, router input closed": cases/0006-nat-traversal-lab/decisions/0001-operator-access-mesh-vpn.md
+      - "0007 · A tailnet policy that proves its boundaries":
+          - Report: cases/0007-tailnet-policy-as-code/README.md
+          - "ADR 0001 · The vendor's GitOps action": cases/0007-tailnet-policy-as-code/decisions/0001-policy-gitops-action.md
   - Runbooks:
       - runbooks/README.md
       - Go / no-go for a maintenance window: runbooks/go-no-go-window.md
@@ -87,6 +90,7 @@ nav:
       - kubeadm control-plane-only upgrade: labs/kubeadm-cp-only-upgrade.md
       - Velero on SeaweedFS, measured restore: labs/velero-seaweedfs-restore.md
       - Mesh VPN NAT traversal, measured in containers: labs/mesh-vpn-nat-traversal.md
+      - Tailnet policy as code, enforced by real nodes: labs/tailnet-policy-as-code.md
   - Blog:
       - blog/index.md
   - Templates:

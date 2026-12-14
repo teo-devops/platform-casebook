@@ -82,6 +82,18 @@ Antes de pasar el acceso de administración del homelab a una VPN mallada (Tails
 Informe completo (en inglés): [docs/cases/0006-nat-traversal-lab/README.md](docs/cases/0006-nat-traversal-lab/README.md).
 Material de formación con diagramas: [guide.html](docs/cases/0006-nat-traversal-lab/guide.html).
 
+## Caso 0007 · Una política del tailnet que demuestra sus propias fronteras: 37 tests, probados en nodos reales antes de aplicar nada
+
+Antes de unir el primer dispositivo, la política de acceso de la VPN mallada pasó a Git: denegar por defecto, 8 grants, 7 tags y 37 tests. Cada PR la comprueba en local y con la prueba del propio fabricante, y el merge la aplica. Un laboratorio cargó el mismo fichero en Headscale y probó cada caso con tráfico real entre 9 nodos.
+
+- **Idea central:** los grants solo suman, así que una frontera («la VM expuesta a internet nunca llega a casa») no se puede escribir como regla: tiene que ser un test que haga fallar la política.
+- **Medido:** 37 de 37 casos en nodos reales; al ampliar un grant a propósito, los mismos 2 casos fallan en la comprobación local y pasan en los nodos.
+- **Decisión:** la Action de GitOps del fabricante (test en el PR, apply en el merge), la consola bloqueada, y una política de arranque para no dejar servidores fuera en el primer apply.
+- **Laboratorio:** se ejecuta con un comando, sin cuenta ni nada instalado en el equipo.
+
+Informe completo (en inglés): [docs/cases/0007-tailnet-policy-as-code/README.md](docs/cases/0007-tailnet-policy-as-code/README.md).
+Material de formación con diagramas: [guide.html](docs/cases/0007-tailnet-policy-as-code/guide.html).
+
 ## Cómo usar el repositorio
 
 ```bash
