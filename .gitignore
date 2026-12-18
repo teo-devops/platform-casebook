@@ -4,3 +4,6 @@ labs/*/work/
 *.log
 __pycache__/
 *.pyc
+.idea/
+.vscode/
+.DS_Store
